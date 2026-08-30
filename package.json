@@ -1,0 +1,17 @@
+{
+  "name": "tocharian-ai-kibana",
+  "version": "1.0.0",
+  "description": "Tocharian AI for Kibana: AI chat over Elasticsearch data with evidence-backed answers.",
+  "author": "Tocharian OÜ",
+  "license": "Elastic-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TocharianOU/tocharian-ai-kibana.git"
+  },
+  "private": true,
+  "scripts": {
+    "build": "yarn plugin-helpers build",
+    "plugin-helpers": "node ../../scripts/plugin_helpers",
+    "kbn": "node ../../scripts/kbn"
+  }
+}

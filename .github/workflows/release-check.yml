@@ -1,0 +1,184 @@
+# The release check (tools/tests/matrix.sh) on GitHub's own machines, per Kibana version:
+#   build  type check, unit tests and the plugin zip, in that version's Kibana source tree
+#   stack  that zip on the official Kibana image: API checks, browser checks, Kibana log
+# "all" builds every version of tools/tests/versions.json; the stack checks run for the "full" ones.
+# The same script runs on a build server with tools/tests/remote.sh.
+#
+# Pull requests (also from forks) run with a read-only token and no secrets. Keep it that way:
+# no pull_request_target, no self-hosted runner, no secrets in this file.
+name: Release check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      kibana:
+        description: 'Kibana version: primary, full, all (see tools/tests/versions.json) or one version such as 8.17.10'
+        default: primary
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      kibana:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-check-${{ github.workflow }}-${{ github.ref }}-${{ inputs.kibana || 'primary' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  versions:
+    name: Kibana versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.list.outputs.build }}
+      stack: ${{ steps.list.outputs.stack }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        env:
+          WANT: ${{ inputs.kibana || 'primary' }}
+        run: |
+          LIST=$(python3 tools/ci/static_checks.py --versions "$WANT")
+          echo "build=$(jq -c .build <<< "$LIST")" >> "$GITHUB_OUTPUT"
+          echo "stack=$(jq -c .stack <<< "$LIST")" >> "$GITHUB_OUTPUT"
+          jq -r '"build: \(.build | length) versions, stack checks: \(.stack | join(" "))"' <<< "$LIST"
+
+  build:
+    name: Build (${{ matrix.kibana }})
+    needs: versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        kibana: ${{ fromJSON(needs.versions.outputs.build) }}
+    env:
+      KIBANA_VERSION: ${{ matrix.kibana }}
+      TT_HOME: ${{ github.workspace }}/tt
+    steps:
+      - name: Free disk space, add swap
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          # the type check of later Kibana versions needs more than the 7 GB of a private repository's runner
+          sudo swapoff -a || true
+          sudo fallocate -l 10G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2
+          df -h / && free -h
+      - name: Kibana source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: elastic/kibana
+          ref: refs/tags/v${{ matrix.kibana }}
+          path: kibana
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: kibana/.nvmrc
+          package-manager-cache: false
+      - name: Bootstrap Kibana
+        working-directory: kibana
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn@1.22.22
+          # 8.19.0 to 8.19.10 have @elastic/eui twice in yarn.lock (as itself and as the alias
+          # @elastic/eui-amsterdam): yarn downloads the same tarball twice at once into one cache
+          # file, and its integrity check fails with a different hash on every try. One download
+          # at a time avoids that (yarn only; slower, so only where the lock file has an alias).
+          if [ -f yarn.lock ] && grep -q '^"[^"]*@npm:' yarn.lock; then
+            export YARN_NETWORK_CONCURRENCY=1
+            echo "yarn.lock has aliases: one download at a time"
+          fi
+          YARN_NETWORK_TIMEOUT=600000 npm_config_fetch_timeout=600000 node scripts/kbn bootstrap --no-validate
+      - name: Plugin source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: kibana/plugins/tocharian_ai
+          persist-credentials: false
+      - name: Type check, unit tests, build
+        working-directory: kibana/plugins/tocharian_ai
+        run: |
+          git rev-parse --short HEAD > .commit
+          tools/tests/matrix.sh "$KIBANA_VERSION" --stage build
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: cat "$TT_HOME/$KIBANA_VERSION"/runs/*/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Keep the run
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: run-build-${{ matrix.kibana }}
+          path: |
+            tt/${{ matrix.kibana }}/runs/
+            !tt/${{ matrix.kibana }}/runs/latest
+          retention-days: 14
+      - name: Keep the plugin zip
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plugin-${{ matrix.kibana }}
+          path: kibana/plugins/tocharian_ai/build/tocharianAi-${{ matrix.kibana }}.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  stack:
+    name: Stack (${{ matrix.kibana }})
+    # a version whose build failed has no zip and fails here too; the others still run
+    needs: [versions, build]
+    if: ${{ !cancelled() && needs.versions.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        kibana: ${{ fromJSON(needs.versions.outputs.stack) }}
+    env:
+      KIBANA_VERSION: ${{ matrix.kibana }}
+      TT_HOME: ${{ github.workspace }}/tt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: plugin
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plugin-${{ matrix.kibana }}
+          path: zip
+      - name: API and browser checks
+        run: |
+          free -h
+          git -C plugin rev-parse --short HEAD > plugin/.commit
+          plugin/tools/tests/matrix.sh "$KIBANA_VERSION" --stage stack --zip "$PWD/zip/tocharianAi-$KIBANA_VERSION.zip"
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: cat "$TT_HOME/$KIBANA_VERSION"/runs/*/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      # only the run directory: the stack's generated passwords are outside of it
+      - name: Keep the run
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: run-stack-${{ matrix.kibana }}
+          path: |
+            tt/${{ matrix.kibana }}/runs/
+            !tt/${{ matrix.kibana }}/runs/latest
+          retention-days: 14
+
+  result:
+    # the one required check of the branch protection: skipped or cancelled jobs are not a pass
+    name: Release check result
+    needs: [versions, build, stack]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "versions, build, stack: $RESULTS"
+          [ "$RESULTS" = "success success success" ]

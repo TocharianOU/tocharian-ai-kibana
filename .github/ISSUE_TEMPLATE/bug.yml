@@ -1,0 +1,26 @@
+name: Bug
+description: Something does not work as described
+body:
+  - type: input
+    id: plugin
+    attributes: { label: Plugin version, placeholder: "1.0.0" }
+    validations: { required: true }
+  - type: input
+    id: kibana
+    attributes: { label: Kibana version, placeholder: "8.17.3" }
+    validations: { required: true }
+  - type: input
+    id: model
+    attributes: { label: Model and API format, placeholder: "e.g. gpt-4.1, OpenAI format" }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked or did, what you expected, what happened instead.
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes:
+      label: Kibana log
+      description: Lines from plugins.tocharianAi. Remove data, host names and keys you do not want to publish.
+      render: text

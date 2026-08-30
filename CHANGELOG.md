@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to Tocharian AI for Kibana are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin uses [semantic versioning](https://semver.org/).
+
+## [1.0.0] - 2026-08-30
+
+First public release.
+
+### Added
+
+- **Questions in plain language** about Elasticsearch data, answered with evidence: the exact ES|QL or Query DSL query, its hit count and its result table. Queries run as the signed-in user, with their own privileges.
+- **Entry points:** the Tocharian AI app, a header button and flyout on every Kibana page, a dashboard panel action, a Discover document tab and an Index Management tab.
+- **Page awareness** in five layers: the text on screen, the search state (time range, time zone, query, filters, controls), the data every chart on the page draws, the data behind the page loaded with the user's privileges, and a read-only API tool. **What Tocharian AI sees** shows exactly what the model receives.
+- **Dashboard insights:** dashboard panels are re-run with the same time range, filters and controls to find spikes, drops, level shifts and changes against the previous period.
+- **Charts in answers:** a panel of an existing dashboard, rendered by Kibana's dashboard renderer, or a temporary Lens chart of an evidence query. **Open in Lens** saves it. Up to four charts per answer.
+- **Conversations** that run on the Kibana server and continue when the page is closed; edit a question and ask again, regenerate the last answer.
+- **Background investigations** with more steps and a structured report, and a notification when they are done.
+- **Data catalog:** a profile of each dataset (purpose, field meanings, values, time range), synced with data view field descriptions and, optionally, mapping `_meta.description`.
+- **Knowledge:** notes and field meanings for everyone, a space or one user, proposed by the model and confirmed by people.
+- **Models:** any endpoint with the OpenAI or Anthropic API, including local models. Several saved models, a default and a fallback, per-model proxy, TLS and headers, encrypted API keys, and prices for cost figures.
+- **Investigations API** (`POST` and `GET /api/tocharian_ai/investigations`) for scripts and alerting rules.
+- **Elastic Workflows step** `tocharian-ai.investigate` on Kibana 9.5 and later.
+- **Activity records** in the Kibana log and the `.kibana-tocharian-ai-audit` data stream, with question text as full text, fingerprint or not at all.
+- **Sensitive data masking** (licensed): field sensitivity rules and a content scan replace values with code names before anything reaches the model; real values are restored for queries and answers.
+- **Read-write mode**, in every edition: proposals for documents, dashboards, cases, alerts, alerting rules and security detection rules, each run only after the user confirms it, with the user's privileges. An administrator turns it on.
+- **Read-write controls** (licensed): limit read-write mode to some Elasticsearch roles and to some kinds of change.
+- **Built-in audit and usage dashboards** (licensed).
+- **Licensing:** offline-verified license files, a 30-day trial per Elasticsearch cluster, a 14-day grace period, and a usage report you export yourself.
+- **Kibana 8.17.0 to 9.5.2:** one zip per Kibana patch, 88 versions, each with its checksum in `SHA256SUMS` and `manifest.json`.
+
+[1.0.0]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.0

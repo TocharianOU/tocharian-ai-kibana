@@ -1,0 +1,14 @@
+build/
+target/
+node_modules/
+.env
+__pycache__/
+*.pyc
+
+# release check runs fetched by tools/tests/remote.sh
+tools/tests/runs/
+.commit
+__pycache__/
+
+# machine-specific settings of the test scripts (see local.env.example)
+tools/tests/local.env

@@ -1,0 +1,35 @@
+# Once a week: are there Kibana releases this plugin has no zip for? Opens (or updates) one issue
+# listing them. Adding a patch to a release is a manual run of release-add.yml.
+name: Kibana watch
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    name: New Kibana versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          rc=0; python3 tools/ci/kibana_watch.py > report.md || rc=$?
+          cat report.md
+          [ "$rc" = 0 ] && exit 0
+          [ "$rc" = 3 ] || exit "$rc"
+          TITLE="New Kibana versions without a plugin zip"
+          N=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          if [ -n "$N" ]; then gh issue edit "$N" --body-file report.md; else gh issue create --title "$TITLE" --body-file report.md; fi

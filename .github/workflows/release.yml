@@ -1,0 +1,88 @@
+# A tag v<plugin version> on main builds the plugin for every Kibana version of
+# tools/tests/versions.json, runs the release check (the stack checks for the "full" versions),
+# and, when all of it passes, creates ONE DRAFT release with a zip per Kibana version, SHA256SUMS
+# and manifest.json (for a download page). Publishing it is a manual step.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    name: Check the tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "the tag is not on main"; exit 1; }
+          python3 tools/ci/static_checks.py --tag "$TAG"
+
+  checks:
+    needs: tag
+    uses: ./.github/workflows/checks.yml
+
+  release-check:
+    needs: tag
+    uses: ./.github/workflows/release-check.yml
+    with:
+      kibana: all
+
+  files:
+    name: Release files
+    needs: [tag, checks, release-check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: plugin-*
+          merge-multiple: true
+          path: built
+      - env:
+          TAG: ${{ github.ref_name }}
+        run: python3 tools/ci/release_files.py built release "$TAG" "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+
+  draft:
+    name: Draft release
+    needs: [files]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      # no checkout: the job that may write runs no code of the repository
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: release
+      - name: Create the draft
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum -c SHA256SUMS --quiet
+          ZIPS=(*.zip)
+          ARGS=(--draft --verify-tag --title "$TAG" --notes "One zip per Kibana version (${#ZIPS[@]} versions); pick the one of your Kibana version. manifest.json lists them with their checksums and checks. Built and checked by run $GITHUB_RUN_ID of commit $GITHUB_SHA.")
+          case "$TAG" in v0.*) ARGS+=(--prerelease) ;; esac
+          gh release create "$TAG" "${ARGS[@]}" -- "${ZIPS[@]}" SHA256SUMS manifest.json

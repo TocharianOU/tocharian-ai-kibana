@@ -1,0 +1,39 @@
+{
+  "id": "tocharianAi",
+  "version": "1.0.0",
+  "kibanaVersion": "kibana",
+  "owner": {
+    "name": "TocharianOU",
+    "githubTeam": "tocharianou"
+  },
+  "description": "Tocharian AI for Kibana: AI chat over Elasticsearch data with evidence-backed answers, data profiles, Discover and dashboard context.",
+  "server": true,
+  "ui": true,
+  "configPath": [
+    "tocharianAi"
+  ],
+  "requiredPlugins": [
+    "features",
+    "encryptedSavedObjects",
+    "management",
+    "dataViews",
+    "uiActions"
+  ],
+  "optionalPlugins": [
+    "fieldFormats",
+    "indexManagement",
+    "unifiedDocViewer",
+    "security",
+    "cases",
+    "alerting",
+    "data",
+    "actions",
+    "ruleRegistry",
+    "securitySolution",
+    "licensing",
+    "lens"
+  ],
+  "requiredBundles": [
+    "dashboard"
+  ]
+}
