@@ -1,0 +1,4 @@
+{
+  "from": "9.5",
+  "optionalPlugins": ["workflowsExtensions"]
+}

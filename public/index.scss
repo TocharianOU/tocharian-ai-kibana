@@ -1,0 +1,317 @@
+// Uses EUI theme variables injected by the Kibana optimizer, so light and dark follow the Kibana theme.
+
+.tocharianAi__app {
+  display: flex;
+  // the first value; useAvailableHeight measures the real one
+  height: calc(100vh - var(--euiFixedHeadersOffset, 96px));
+  min-height: 480px;
+  background: $euiColorEmptyShade;
+}
+
+.tocharianAi__nav {
+  width: 260px;
+  flex: none;
+  padding: $euiSizeM;
+  border-right: $euiBorderThin;
+  background: $euiPageBackgroundColor;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tocharianAi__navList {
+  flex: 1;
+  overflow-y: auto;
+  margin-top: $euiSizeXS;
+}
+
+.tocharianAi__navRow .euiListGroupItem__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tocharianAi__content {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+
+.tocharianAi__page {
+  padding: $euiSizeL;
+}
+
+.tocharianAi__chat {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.tocharianAi__chat--compact {
+  flex-direction: column;
+  height: 100%;
+}
+
+.tocharianAi__main {
+  flex: 1.3;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tocharianAi__side {
+  flex: 1;
+  min-width: 320px;
+  max-width: 560px;
+  border-left: $euiBorderThin;
+  padding: $euiSizeM;
+  overflow-y: auto;
+  background: $euiColorEmptyShade;
+}
+
+.tocharianAi__scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.tocharianAi__thread {
+  padding: $euiSizeL;
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: $euiSizeM;
+}
+
+.tocharianAi__thread--compact {
+  padding: $euiSizeS 0;
+}
+
+.tocharianAi__q {
+  align-self: flex-end;
+  max-width: 85%;
+}
+
+.tocharianAi__a {
+  min-width: 0;
+}
+
+.tocharianAi__answer {
+  .euiMarkdownFormat a[href^='https://tocharian-ai.evidence/'] {
+    display: inline-block;
+    padding: 0 $euiSizeXS;
+    border-radius: $euiBorderRadiusSmall;
+    background: $euiColorLightestShade;
+    font-size: $euiFontSizeXS;
+    font-weight: $euiFontWeightMedium;
+    text-decoration: none;
+
+    svg {
+      display: none;
+    }
+  }
+}
+
+.tocharianAi__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $euiSizeS;
+  margin-top: $euiSizeXS;
+}
+
+.tocharianAi__kindBadge {
+  margin-bottom: $euiSizeXS;
+}
+
+.tocharianAi__liveNote {
+  display: flex;
+  align-items: center;
+  gap: $euiSizeXS;
+  margin-bottom: $euiSizeXS;
+}
+
+.tocharianAi__muted {
+  color: $euiTextSubduedColor;
+}
+
+.tocharianAi__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: $euiSizeXS 0;
+}
+
+.tocharianAi__step {
+  display: flex;
+  align-items: flex-start;
+  gap: $euiSizeS;
+
+  > :first-child {
+    margin-top: 3px;
+    flex: none;
+  }
+}
+
+.tocharianAi__composer {
+  border-top: $euiBorderThin;
+  padding: $euiSizeM $euiSizeL;
+  background: $euiColorEmptyShade;
+}
+
+.tocharianAi__chat--compact .tocharianAi__composer {
+  padding: $euiSizeS 0 0;
+}
+
+.tocharianAi__writeCard {
+  border-color: $euiColorWarning !important;
+  box-shadow: inset 0 3px 0 $euiColorWarning;
+}
+
+.tocharianAi__tableWrap {
+  overflow: auto;
+  max-height: 360px;
+  border: $euiBorderThin;
+  border-radius: $euiBorderRadius;
+}
+
+.tocharianAi__table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: $euiFontSizeXS;
+  font-family: $euiCodeFontFamily;
+
+  th,
+  td {
+    text-align: left;
+    padding: 4px 8px;
+    border-bottom: $euiBorderThin;
+    white-space: nowrap;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: $euiColorLightestShade;
+    font-weight: $euiFontWeightSemiBold;
+  }
+}
+
+.tocharianAi__flyout .euiFlyoutBody__overflowContent {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.tocharianAi__flyoutBody {
+  .euiFlyoutBody__overflow {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+// header button: same height as the other header controls; label hidden on narrow screens
+.tocharianAi__headerButton {
+  margin-inline: $euiSizeXS;
+}
+
+@media (max-width: 767px) {
+  .tocharianAi__headerLabel {
+    display: none;
+  }
+}
+
+// a field whose mapping differs between indices: same text style as other types, warning icon in front
+.tocharianAi__conflictType {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: $euiSizeXS;
+  overflow-wrap: anywhere;
+
+  .euiIcon {
+    flex: none;
+    margin-top: 2px;
+  }
+}
+
+.tocharianAi__previewTable {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 4px 0 6px;
+  table {
+    border-collapse: collapse;
+    font-size: 12px;
+    width: 100%;
+  }
+  th,
+  td {
+    border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+    padding: 2px 6px;
+    text-align: left;
+    white-space: nowrap;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  th {
+    font-weight: 600;
+  }
+}
+
+.tocharianAi__qPanel {
+  position: relative;
+}
+.tocharianAi__qActions {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.tocharianAi__qPanel:hover .tocharianAi__qActions,
+.tocharianAi__qActions:focus-within {
+  opacity: 1;
+}
+
+.tocharianAi__visual {
+  margin-top: 8px;
+}
+
+.tocharianAi__dashboardPanel {
+  min-height: 200px;
+}
+
+// the Lens embeddable wraps the chart in its own root element without a height: without this the
+// chart of a temporary card collapses to one pixel
+.tocharianAi__lensBox > *,
+.tocharianAi__lensBox [data-shared-item] {
+  height: 100%;
+}
+
+.tocharianAi__modeUsed {
+  margin-bottom: 4px;
+}
+
+// compact lists in every Kibana version (EUI's own props for this are gone in Kibana 9.5)
+ul.tocharianAi__list {
+  padding: 0;
+  gap: 0;
+
+  .euiListGroupItem {
+    margin: 0;
+    font-size: 12px;
+  }
+
+  .euiListGroupItem__button {
+    font-size: 12px;
+    min-height: 32px;
+    padding: 4px 8px;
+  }
+
+  // from EUI 116 (9.5) on, the text has its own size and padding
+  .euiListItemLayout__text {
+    font-size: 12px;
+    padding-block: 0;
+  }
+}

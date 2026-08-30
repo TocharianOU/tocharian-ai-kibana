@@ -1,0 +1,109 @@
+# Adds the zip of a Kibana patch released after a plugin release to that release, without a new
+# plugin version: run it from the release's tag ("Use workflow from: v1.0.0") with the Kibana
+# version. The code of the tag is built in that Kibana version's source and gets the full release
+# check (build and stack); the zip is uploaded to the release and SHA256SUMS and manifest.json are
+# updated. Works on a draft and on a published release. Afterwards add the version to
+# tools/tests/versions.json on main, so the next release builds it too.
+name: Release add
+
+on:
+  workflow_dispatch:
+    inputs:
+      kibana:
+        description: 'Kibana version to add, such as 8.19.21'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  # one change of a release's files at a time
+  group: release-add-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Current release files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # a draft release is only visible with write access
+    steps:
+      # no checkout: the job that may write runs no code of the repository
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          KIBANA: ${{ inputs.kibana }}
+        run: |
+          [ "$GITHUB_REF_TYPE" = tag ] || { echo "run this from the release's tag (Use workflow from: v<plugin version>)"; exit 1; }
+          [[ "$KIBANA" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a Kibana version: $KIBANA"; exit 1; }
+          mkdir current && cd current
+          gh release download "$TAG" -p manifest.json -p SHA256SUMS
+          if jq -e --arg k "$KIBANA" '.kibana[] | select(.kibana == $k)' manifest.json > /dev/null; then
+            echo "$KIBANA is already in $TAG"; exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: current-release
+          path: current/
+          if-no-files-found: error
+          retention-days: 3
+
+  release-check:
+    needs: release
+    uses: ./.github/workflows/release-check.yml
+    with:
+      kibana: ${{ inputs.kibana }}
+
+  files:
+    name: Release files
+    needs: [release, release-check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: current-release
+          path: current
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plugin-${{ inputs.kibana }}
+          path: built
+      - env:
+          TAG: ${{ github.ref_name }}
+        run: python3 tools/ci/release_files.py --add built release "$TAG" "$GITHUB_REPOSITORY" current
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files-add
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+
+  upload:
+    name: Upload to the release
+    needs: [files]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # no checkout: the job that may write runs no code of the repository
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files-add
+          path: release
+      - working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum -c SHA256SUMS --quiet --ignore-missing
+          ZIPS=(*.zip)
+          gh release upload "$TAG" --clobber -- "${ZIPS[@]}" SHA256SUMS manifest.json
+          echo "added ${ZIPS[*]} to $TAG"

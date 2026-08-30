@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Tocharian AI data flow</title>
+  <desc id="desc">The browser sends the question and page context to the Kibana server. The Tocharian AI plugin on the Kibana server runs queries in Elasticsearch as the signed-in user and sends only masked text to the model endpoint, the only outbound connection.</desc>
+  <style>
+    svg { color: #57606a; }
+    @media (prefers-color-scheme: dark) { svg { color: #b1bac4; } }
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: currentColor; }
+    .title { font-size: 16px; font-weight: 600; }
+    .note { font-size: 13px; }
+    .label { font-size: 12px; }
+    .box { fill: none; stroke: currentColor; stroke-width: 1.5; }
+    .outbound { stroke-dasharray: 6 4; }
+    .line { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- Browser -->
+  <rect class="box" x="20" y="105" width="170" height="90" rx="6"/>
+  <text class="title" x="105" y="138" text-anchor="middle">Browser</text>
+  <text class="note" x="105" y="160" text-anchor="middle">Kibana with the</text>
+  <text class="note" x="105" y="177" text-anchor="middle">signed-in user</text>
+
+  <!-- Browser <-> Kibana -->
+  <line class="line" x1="192" y1="150" x2="296" y2="150" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="label" x="244" y="132" text-anchor="middle">question,</text>
+  <text class="label" x="244" y="146" text-anchor="middle">page context</text>
+  <text class="label" x="244" y="170" text-anchor="middle">answer with</text>
+  <text class="label" x="244" y="184" text-anchor="middle">real values</text>
+
+  <!-- Kibana server -->
+  <rect class="box" x="298" y="40" width="250" height="220" rx="6"/>
+  <text class="title" x="423" y="72" text-anchor="middle">Kibana server</text>
+  <text class="note" x="423" y="94" text-anchor="middle">Tocharian AI plugin</text>
+  <text class="note" x="318" y="134">• runs the question</text>
+  <text class="note" x="318" y="158">• masks values for the model</text>
+  <text class="note" x="318" y="182">• puts real values back in</text>
+  <text class="note" x="328" y="206">queries and answers</text>
+  <text class="note" x="318" y="230">• records activity</text>
+
+  <!-- Kibana <-> Elasticsearch -->
+  <line class="line" x1="550" y1="85" x2="648" y2="85" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="label" x="599" y="70" text-anchor="middle">as the user</text>
+
+  <!-- Elasticsearch -->
+  <rect class="box" x="650" y="40" width="210" height="90" rx="6"/>
+  <text class="title" x="755" y="72" text-anchor="middle">Elasticsearch</text>
+  <text class="note" x="755" y="94" text-anchor="middle">queries with the user's</text>
+  <text class="note" x="755" y="111" text-anchor="middle">own privileges</text>
+
+  <!-- Kibana <-> Model -->
+  <line class="line" x1="550" y1="215" x2="648" y2="215" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="label" x="599" y="200" text-anchor="middle">masked text</text>
+
+  <!-- Model endpoint -->
+  <rect class="box outbound" x="650" y="170" width="210" height="90" rx="6"/>
+  <text class="title" x="755" y="202" text-anchor="middle">Model endpoint</text>
+  <text class="note" x="755" y="224" text-anchor="middle">the only outbound</text>
+  <text class="note" x="755" y="241" text-anchor="middle">connection</text>
+</svg>

@@ -1,0 +1,60 @@
+# Copyright 2026 Tocharian OÜ
+# SPDX-License-Identifier: Elastic-2.0
+#
+# A temporary test stack: Elasticsearch + Kibana (with the plugin) + the scripted mock model.
+# Started and removed by stack.sh; every port listens on 127.0.0.1 only; nothing is persisted
+# (the Elasticsearch data lives in memory and goes with the container: on a server with busy
+# hard disks its writes waited so long that Kibana's requests timed out).
+services:
+  es:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${KIBANA_VERSION}
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=true
+      - xpack.security.http.ssl.enabled=false
+      - xpack.security.transport.ssl.enabled=false
+      - xpack.license.self_generated.type=basic
+      - xpack.ml.enabled=false
+      - ingest.geoip.downloader.enabled=false
+      - cluster.routing.allocation.disk.threshold_enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - 127.0.0.1:${ES_PORT}:9200
+    tmpfs:
+      - /usr/share/elasticsearch/data:uid=1000,gid=0,mode=0775,size=1g
+    mem_limit: 3g  # 1 GB of heap, the JVM's own memory and the data
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+
+  mock:
+    image: python:3.12-alpine
+    command: ['python', '-u', '/app/server.py']
+    environment:
+      - MOCK_LOG=/log/requests.jsonl
+    volumes:
+      - ${TESTS_DIR}/mock_model:/app:ro
+      - ${STACK_DIR}/mock:/log
+    ports:
+      - 127.0.0.1:${MOCK_PORT}:8080
+    mem_limit: 128m
+
+  kibana:
+    image: ${KIBANA_IMAGE}
+    profiles: ['kibana']
+    depends_on: [es, mock]
+    environment:
+      - SERVER_NAME=tt-kibana
+      - ELASTICSEARCH_HOSTS=http://es:9200
+      - ELASTICSEARCH_SERVICEACCOUNTTOKEN=${KIBANA_TOKEN}
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=${ESO_KEY}
+      - XPACK_SECURITY_ENCRYPTIONKEY=${SEC_KEY}
+      - XPACK_REPORTING_ENCRYPTIONKEY=${REP_KEY}
+      - TELEMETRY_OPTIN=false
+      - TELEMETRY_ENABLED=false
+      - NEWSFEED_ENABLED=false
+      - XPACK_FLEET_AGENTS_ENABLED=false
+      - NODE_OPTIONS=--max-old-space-size=2048
+    ports:
+      - 127.0.0.1:${KB_PORT}:5601
+    mem_limit: 3g

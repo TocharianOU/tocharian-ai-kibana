@@ -1,0 +1,12 @@
+{
+  "skipInstallDependencies": false,
+  "serverSourcePatterns": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "tsconfig.json",
+    "package.json",
+    "index.{js,ts}",
+    "{lib,server,common,translations}/**/*"
+  ]
+}

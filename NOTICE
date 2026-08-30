@@ -1,0 +1,19 @@
+Tocharian AI for Kibana
+Copyright 2026 Tocharian OÜ
+
+Licensed under the Elastic License 2.0 (see LICENSE). The Elastic License 2.0
+does not grant any right to use the "Tocharian" name or logo.
+
+Elastic, Elasticsearch and Kibana are trademarks of Elasticsearch B.V.,
+registered in the U.S. and in other countries. This project is not affiliated
+with or endorsed by Elasticsearch B.V.
+
+---------------------------------------------------------------------------
+This product includes third-party material:
+
+Elastic Common Schema (ECS) field definitions
+  server/lib/ecs_fields.ts is generated from the ECS 9.5.0 field reference
+  (https://github.com/elastic/ecs).
+  Copyright Elasticsearch B.V.
+  Licensed under the Apache License, Version 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0).
