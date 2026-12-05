@@ -10,7 +10,7 @@ The pictures show Kibana 9.5. Kibana 8.x looks slightly different and works the 
 
 You need:
 
-- A self-managed Kibana between **8.17.0 and 9.5.2** (tarball, package, Docker image or ECK). Elastic Cloud Hosted and Serverless do not allow Kibana plugins.
+- A self-managed Kibana between **8.17.0 and 9.5.7** (tarball, package, Docker image or ECK). Elastic Cloud Hosted and Serverless do not allow Kibana plugins.
 - Shell access to the Kibana host and permission to restart Kibana.
 - A Kibana user with the `superuser` role, such as `elastic`.
 - A model endpoint that speaks the OpenAI (`/chat/completions`) or Anthropic (`/messages`) API, and its API key if it needs one. Hosted services (OpenAI, Anthropic, OpenRouter) and local servers (vLLM, Ollama) both work.
@@ -25,9 +25,9 @@ A Kibana plugin only loads into the exact Kibana version it was built for, so th
    bin/kibana --version
    ```
 
-   The output is a single version number, for example `9.5.2`. We use `9.5.2` in the rest of this tutorial; use your own version wherever it appears.
+   The output is a single version number, for example `9.5.7`. We use `9.5.7` in the rest of this tutorial; use your own version wherever it appears.
 
-2. From the repository's **Releases** page, download `tocharianAi-1.0.0-kibana-9.5.2.zip` and `SHA256SUMS` into the same folder.
+2. From the repository's **Releases** page, download `tocharianAi-1.0.1-kibana-9.5.7.zip` and `SHA256SUMS` into the same folder.
 
 3. Check the download:
 
@@ -37,14 +37,14 @@ A Kibana plugin only loads into the exact Kibana version it was built for, so th
 
    On macOS, use `shasum -a 256 --check --ignore-missing SHA256SUMS`.
 
-   You should see `tocharianAi-1.0.0-kibana-9.5.2.zip: OK`.
+   You should see `tocharianAi-1.0.1-kibana-9.5.7.zip: OK`.
 
 ## Step 2: Install the plugin
 
 1. From the Kibana home directory, install the zip:
 
    ```bash
-   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.0-kibana-9.5.2.zip
+   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.1-kibana-9.5.7.zip
    ```
 
    The last line of the output is `Plugin installation complete`.

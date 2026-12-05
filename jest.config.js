@@ -7,7 +7,7 @@
  */
 const path = require('path');
 
-// The node preset moved from @kbn/test to @kbn/jest in newer Kibana releases (e.g. 9.4).
+// The node preset moved from @kbn/test to @kbn/jest in newer Kibana releases (e.g. 9.4.10).
 const root = path.resolve(__dirname, '../..');
 const preset = ['@kbn/jest/jest_node', '@kbn/test/jest_node'].find((p) => {
   try {

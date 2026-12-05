@@ -1,6 +1,6 @@
 export const PLUGIN_ID = 'tocharianAi';
 export const PLUGIN_NAME = 'Tocharian AI';
-export const PLUGIN_VERSION = '1.0.0';
+export const PLUGIN_VERSION = '1.0.1';
 export const APP_ID = 'tocharianAi';
 export const API_BASE = '/internal/tocharian_ai';
 

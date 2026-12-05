@@ -12,7 +12,7 @@
 #   TT_HOME  as for matrix.sh
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-VER=${1:?kibana version, e.g. 9.5.2}
+VER=${1:?kibana version, e.g. 9.5.7}
 [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a Kibana version: $VER"; exit 2; }
 ZIP=${2:?plugin zip}
 . "$HERE/env.sh"

@@ -17,7 +17,7 @@ BUILD_USER=${BUILD_USER:-kbnbuild}
 BUILD_HOME=$(getent passwd "$BUILD_USER" | cut -d: -f6)
 [ -n "$BUILD_HOME" ] || { echo "no user $BUILD_USER"; exit 2; }
 cd "$BASE" || exit 2
-as_user() { nice -n 10 ionice -c3 runuser -u "$BUILD_USER" -- env HOME="$BUILD_HOME" \
+as_user() { nice -n 10 ionice -c3 runuser -u "$BUILD_USER" -- env HOME="$BUILD_HOME" COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
   YARN_NETWORK_TIMEOUT=600000 npm_config_fetch_timeout=600000 "$@"; }  # the disk may be busy for minutes
 
 node_for() { # <node version>: installs it in node-<version>
@@ -34,7 +34,7 @@ node_for() { # <node version>: installs it in node-<version>
 }
 
 prepare() { # <kibana version>
-  local ver=$1 dir="$BASE/$1" node
+  local ver=$1 dir="$BASE/$1" node pm
   if [ ! -d "$dir" ]; then
     # into a temporary name first: a half-finished clone must not look ready
     rm -rf "$dir.part"
@@ -45,7 +45,10 @@ prepare() { # <kibana version>
   node=$(cat "$dir/.nvmrc") || return 1
   node_for "$node" || { echo "Node $node failed"; return 1; }
   node="$BASE/node-$node/bin"
+  # pnpm from 8.19.22, 9.4.8 and 9.5.5 on; 8.19.22 names it only in engines
+  pm=$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); e=(p.get("engines") or {}).get("pnpm",""); print((p.get("packageManager") or ("pnpm@"+e.lstrip("~^") if e else "")).split("+")[0])' "$dir/package.json")
   [ -x "$node/yarn" ] || as_user env PATH="$node:$PATH" npm install -g yarn@1.22.22 || return 1
+  case "$pm" in pnpm@*) as_user env PATH="$node:$PATH" corepack enable --install-directory "$node" pnpm || return 1 ;; esac
   local try
   for try in 1 2 3; do
     echo "== bootstrap, try $try of 3"

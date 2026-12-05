@@ -2,6 +2,18 @@
 
 All notable changes to Tocharian AI for Kibana are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin uses [semantic versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-05
+
+### Added
+
+- **Kibana 8.19.21 to 8.19.26, 9.4.6 to 9.4.10 and 9.5.3 to 9.5.7** (16 versions). A release now has one zip for each Kibana patch from 8.17.0 to 9.5.7, 104 versions.
+
+### Changed
+
+- The build and the release check install pnpm when the Kibana source uses it (8.19.22, 9.4.8, 9.5.5 and later patches).
+
+The plugin itself is unchanged. On a Kibana version that 1.0.0 already had, upgrading is optional.
+
 ## [1.0.0] - 2026-08-30
 
 First public release.
@@ -28,4 +40,5 @@ First public release.
 - **Licensing:** offline-verified license files, a 30-day trial per Elasticsearch cluster, a 14-day grace period, and a usage report you export yourself.
 - **Kibana 8.17.0 to 9.5.2:** one zip per Kibana patch, 88 versions, each with its checksum in `SHA256SUMS` and `manifest.json`.
 
+[1.0.1]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.1
 [1.0.0]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.0
