@@ -3,7 +3,7 @@ description: Something does not work as described
 body:
   - type: input
     id: plugin
-    attributes: { label: Plugin version, placeholder: "1.0.0" }
+    attributes: { label: Plugin version, placeholder: "1.0.1" }
     validations: { required: true }
   - type: input
     id: kibana

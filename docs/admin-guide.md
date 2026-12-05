@@ -24,7 +24,7 @@ Tasks come first; each one links to the reference tables at the end of its secti
 
 | Requirement | Detail |
 |---|---|
-| Kibana | Self-managed, 8.17.0 to 9.5.2: tarball, package, Docker image or ECK. Elastic Cloud Hosted and Serverless do not allow installing Kibana plugins. |
+| Kibana | Self-managed, 8.17.0 to 9.5.7: tarball, package, Docker image or ECK. Elastic Cloud Hosted and Serverless do not allow installing Kibana plugins. |
 | Plugin zip | One per Kibana version. A Kibana plugin only loads into the exact version it was built for: `tocharianAi-<plugin version>-kibana-<Kibana version>.zip`. Differences between versions: [Kibana versions](kibana-versions.md). |
 | Elasticsearch security | Recommended. With security on, queries and changes run with each user's own privileges. |
 | Encryption key | `xpack.encryptedSavedObjects.encryptionKey`, needed to store model API keys entered in the settings page. ECK sets it for you. |
@@ -57,8 +57,8 @@ The names in brackets are the feature names a license file lists. [Manage the li
 2. Install it and restart Kibana:
 
    ```bash
-   cd /path/to/kibana-9.5.2
-   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.0-kibana-9.5.2.zip
+   cd /path/to/kibana-9.5.7
+   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.1-kibana-9.5.7.zip
    ```
 
 3. Open **Stack Management → Kibana → Tocharian AI** and [add a model](#add-a-model).

@@ -2,7 +2,7 @@
 
 For developers. This page gets you a plugin zip for one Kibana version from this repository, and lists what to change for a new plugin version.
 
-A Kibana plugin only loads into the exact Kibana version it was built for, and it is built inside a Kibana source checkout of that version. One code base serves every supported version from 8.17.0 to 9.5.2; the differences are in [Kibana versions](../kibana-versions.md).
+A Kibana plugin only loads into the exact Kibana version it was built for, and it is built inside a Kibana source checkout of that version. One code base serves every supported version from 8.17.0 to 9.5.7; the differences are in [Kibana versions](../kibana-versions.md).
 
 ## Requirements
 
@@ -10,18 +10,18 @@ A Kibana plugin only loads into the exact Kibana version it was built for, and i
 |---|---|
 | Operating system | Linux or macOS, as a non-root user: newer Kibana tools refuse to run as root |
 | Node.js | The version in the Kibana checkout's `.nvmrc` |
-| Package manager | yarn, the one in Kibana's `package.json` (`packageManager`) |
+| Package manager | pnpm from 8.19.22, 9.4.8 and 9.5.5 on, yarn before. Kibana's `package.json` names it in `packageManager` (8.19.22: in `engines`). |
 | Python | 3, for `tools/apply_line.py` |
 | Disk and memory | A bootstrapped Kibana source tree takes several GB; the type check of recent versions needs about 6 GB of memory |
 
 ## Build a zip
 
-The example builds for Kibana 9.5.2. Replace the version in every command.
+The example builds for Kibana 9.5.7. Replace the version in every command.
 
 1. Check out Kibana at the version's tag and bootstrap it:
 
    ```bash
-   git clone --depth 1 --branch v9.5.2 https://github.com/elastic/kibana.git
+   git clone --depth 1 --branch v9.5.7 https://github.com/elastic/kibana.git
    cd kibana
    node scripts/kbn bootstrap
    ```
@@ -36,22 +36,22 @@ The example builds for Kibana 9.5.2. Replace the version in every command.
 3. Apply the files for this Kibana version:
 
    ```bash
-   tools/apply_line.py 9.5.2
+   tools/apply_line.py 9.5.7
    ```
 
 4. Build:
 
    ```bash
    NODE_OPTIONS="--require $PWD/tools/tests/quiet_build.cjs" \
-     node ../../scripts/plugin_helpers build --kibana-version 9.5.2
+     node ../../scripts/plugin_helpers build --kibana-version 9.5.7
    ```
 
-   The zip is `build/tocharianAi-9.5.2.zip`.
+   The zip is `build/tocharianAi-9.5.7.zip`.
 
 5. Check the result. The build log must not contain `ERROR`, and the zip must hold the browser code:
 
    ```bash
-   unzip -l build/tocharianAi-9.5.2.zip | grep target/public/tocharianAi.plugin.js
+   unzip -l build/tocharianAi-9.5.7.zip | grep target/public/tocharianAi.plugin.js
    ```
 
    A problem in the browser bundle stops Kibana's bundler, and the build still reports success with a zip that has no UI. `quiet_build.cjs` drops one harmless warning line of `baseline-browser-mapping` that would otherwise stop the bundler on some versions.

@@ -26,7 +26,7 @@ When Kibana releases a new patch of a supported minor, the current plugin versio
 
 1. In GitHub, open **Actions → Release add → Run workflow**.
 2. Under **Use workflow from**, choose the release's tag, such as `v1.0.0`.
-3. Enter the Kibana version, such as `9.5.3`, and run it.
+3. Enter the Kibana version, such as `9.5.8`, and run it.
 4. When it has passed, add the version to `kibana` in `tools/tests/versions.json` on `main`. If it is the newest patch of its minor, it also replaces the last patch of that minor in `full`.
 
 The workflow builds the tag's code in that Kibana version, runs the full check, uploads the zip to the release and updates `SHA256SUMS` and `manifest.json`. It works on a draft and on a published release, and refuses a version the release already has.

@@ -1,6 +1,6 @@
 {
   "name": "tocharian-ai-kibana",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Tocharian AI for Kibana: AI chat over Elasticsearch data with evidence-backed answers.",
   "author": "Tocharian OÜ",
   "license": "Elastic-2.0",

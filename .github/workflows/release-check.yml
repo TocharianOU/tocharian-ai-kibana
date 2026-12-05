@@ -87,7 +87,11 @@ jobs:
       - name: Bootstrap Kibana
         working-directory: kibana
         run: |
+          # later patches of 8.19, 9.4 and 9.5 use pnpm, the others yarn; Kibana's tools look for it.
+          # 8.19.22 names pnpm only in engines.
+          pm=$(node -p "const p = require('./package.json'); (p.packageManager || (p.engines && p.engines.pnpm ? 'pnpm@' + p.engines.pnpm.replace(/^[~^]/, '') : '')).split('+')[0]")
           command -v yarn >/dev/null || npm install -g yarn@1.22.22
+          case "$pm" in pnpm@*) npm install -g "$pm" ;; esac
           # 8.19.0 to 8.19.10 have @elastic/eui twice in yarn.lock (as itself and as the alias
           # @elastic/eui-amsterdam): yarn downloads the same tarball twice at once into one cache
           # file, and its integrity check fails with a different hash on every try. One download

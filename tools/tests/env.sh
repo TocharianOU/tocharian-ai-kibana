@@ -6,7 +6,7 @@
 export TT_HOME=${TT_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/tocharian-tests}
 
 # find_node <kibana source>: prints the bin directory of exactly the Node in its .nvmrc (every
-# version has that file).
+# version has that file; .node-version is gone from 9.5.7).
 # Looks at NODE_DIR, then each directory of NODE_DIRS (space separated), then the PATH.
 find_node() {
   local want dir

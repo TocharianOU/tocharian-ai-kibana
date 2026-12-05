@@ -17,7 +17,7 @@ Find the message or symptom you see; each entry gives the cause and the fix. Mes
 
 **Cause:** the zip was built for another Kibana version. A Kibana plugin only installs into the exact version it was built for.
 
-**Fix:** run `bin/kibana --version` in the Kibana home directory and install the zip whose name ends in that version: `tocharianAi-<plugin version>-kibana-<Kibana version>.zip`. Supported versions are 8.17.0 to 9.5.2; see [Kibana versions](kibana-versions.md).
+**Fix:** run `bin/kibana --version` in the Kibana home directory and install the zip whose name ends in that version: `tocharianAi-<plugin version>-kibana-<Kibana version>.zip`. Supported versions are 8.17.0 to 9.5.7; see [Kibana versions](kibana-versions.md).
 
 ### `Plugin tocharianAi already exists, please remove before installing a new version`
 
