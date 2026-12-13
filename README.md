@@ -28,7 +28,7 @@ Kibana **8.17.0 to 9.5.7**, every patch, self-managed (tarball, package, Docker 
 2. Install it and restart Kibana:
 
    ```bash
-   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.1-kibana-9.5.7.zip
+   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.2-kibana-9.5.7.zip
    ```
 
 3. In **Stack Management → Kibana → Tocharian AI**, add a model, then ask your first question.

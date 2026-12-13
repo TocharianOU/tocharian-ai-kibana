@@ -78,7 +78,7 @@ spec:
     spec:
       initContainers:
         - name: install-tocharian-ai
-          command: ["sh", "-c", "bin/kibana-plugin remove tocharianAi >/dev/null 2>&1 || true; bin/kibana-plugin install file:///plugin-src/tocharianAi-1.0.1-kibana-9.5.7.zip"]
+          command: ["sh", "-c", "bin/kibana-plugin remove tocharianAi >/dev/null 2>&1 || true; bin/kibana-plugin install file:///plugin-src/tocharianAi-1.0.2-kibana-9.5.7.zip"]
           volumeMounts:
             - { name: tocharian-plugin-src, mountPath: /plugin-src, readOnly: true }
       volumes:

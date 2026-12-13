@@ -94,6 +94,27 @@ const KB_ALLOW: RegExp[] = [
   /^internal\/observability\/(overview|alerts)(\/.*)?$/,
 ];
 
+/** One allowed path per area, offered when a path is refused so the model can correct itself. */
+export const ES_EXAMPLES = [
+  '_cluster/health', '_cluster/stats', '_cluster/allocation/explain', '_cat/indices', '_cat/shards', '_cat/nodes', '_nodes/stats',
+  'logs-*/_stats', 'logs-*/_mapping', 'logs-*/_ilm/explain', '_data_stream', '_index_template', '_component_template', '_alias',
+  '_ilm/policy', '_ingest/pipeline', '_snapshot', '_slm/policy', '_transform/_stats', '_ml/anomaly_detectors/_stats',
+  '_ml/datafeeds/_stats', '_ml/trained_models/_stats', '_inference', '_watcher/stats', '_tasks', '_license', '_xpack/usage',
+  '_security/_authenticate', '_security/user/_privileges', '_security/role', '_security/role_mapping', '_migration/deprecations',
+  '_health_report', '_enrich/policy', '_remote/info', '_ccr/stats', '_connector', '_synonyms', '_query_rules',
+];
+export const KB_EXAMPLES = [
+  'api/spaces/space', 'api/data_views', 'api/saved_objects/_find?type=dashboard', 'api/status', 'api/task_manager/_health',
+  'api/alerting/rules/_find', 'api/alerting/rule_types', 'api/alerting/_health', 'api/actions/connectors', 'api/actions/connector_types',
+  'api/cases/_find', 'api/cases/configure', 'api/observability/slos', 'api/synthetics/monitors', 'api/fleet/agents',
+  'api/fleet/agent_policies', 'api/fleet/package_policies', 'api/fleet/epm/packages/installed', 'api/streams', 'api/workflows',
+  'api/agent_builder/agents', 'api/agent_builder/tools', 'api/upgrade_assistant/status', 'api/detection_engine/rules/_find',
+  'api/detection_engine/privileges', 'api/exception_lists/_find', 'api/lists/_find', 'api/endpoint/metadata',
+  'api/osquery/live_queries', 'api/timelines', 'api/entity_store/status', 'internal/risk_score/engine/status',
+  'api/apm/settings/agent-configuration', 'internal/alerting/rules/maintenance_window/_find', 'internal/reporting/jobs/list',
+  'internal/apm/services', 'internal/ml/jobs/jobs_summary', 'internal/observability/overview',
+];
+
 const SECRET_KEYS = /^(api_key|apiKey|token|secret|secrets|password|passwd|privateKey|private_key|access_token|refresh_token|client_secret|encrypted[A-Za-z_]*|ssl\.key|cookie|service_token)$/i;
 
 /** Removes secret-looking fields everywhere in a response. */
@@ -142,6 +163,32 @@ export function kbAllowed(p: string) {
   return KB_ALLOW.some((r) => r.test(path));
 }
 
+const words = (p: string) =>
+  splitPath(p)
+    .path.toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 1 && w !== 'api' && w !== 'internal')
+    .map((w) => w.replace(/s$/, ''));
+const near = (a: string, b: string) => a === b || (a.length > 3 && b.length > 3 && (a.startsWith(b) || b.startsWith(a)));
+
+/** The allowed example paths sharing the most words with a refused path. */
+export function closestPaths(target: 'elasticsearch' | 'kibana', p: string, n = 3): string[] {
+  const asked = words(p);
+  return (target === 'kibana' ? KB_EXAMPLES : ES_EXAMPLES)
+    .map((e) => ({ e, score: words(e).filter((w) => asked.some((a) => near(a, w))).length }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, n)
+    .map((x) => x.e);
+}
+
+const refused = (target: 'elasticsearch' | 'kibana', p: string) => {
+  const close = closestPaths(target, p);
+  return `Not on the read-only allow-list: GET ${p} (${target}). The path is wrong, not a missing permission. ${
+    close.length ? `Closest allowed paths: ${close.join(', ')}.` : 'Use a path named in the read_api description.'
+  }`;
+};
+
 export interface ApiCtx {
   es: ElasticsearchClient;
   /** Kibana's own HTTP API as the current user */
@@ -188,7 +235,12 @@ export function kibanaGetter(info: { protocol: string; hostname: string; port: n
             }
             // /api/status answers 503 while Kibana is degraded, with the status as body
             if (res.statusCode === 503 && body && typeof body === 'object' && body.status) resolve(body);
-            else if ((res.statusCode ?? 500) >= 400) reject(new Error(`Kibana ${res.statusCode}: ${typeof body === 'object' ? body.message ?? JSON.stringify(body).slice(0, 200) : String(body).slice(0, 200)}`));
+            else if ((res.statusCode ?? 500) >= 400)
+              reject(
+                Object.assign(new Error(`Kibana ${res.statusCode}: ${typeof body === 'object' ? body.message ?? JSON.stringify(body).slice(0, 200) : String(body).slice(0, 200)}`), {
+                  statusCode: res.statusCode,
+                })
+              );
             else resolve(body);
           });
         }
@@ -207,17 +259,20 @@ export async function readApi(ctx: ApiCtx, args: any): Promise<{ ok: boolean; co
   try {
     let data: any;
     if (target === 'elasticsearch') {
-      if (!esAllowed(p)) return { ok: false, content: `Not allowed (read-only allow-list): GET ${p}. Use a read-only monitoring / info / stats / ML / ILM / snapshot / transform API.` };
+      if (!esAllowed(p)) return { ok: false, content: refused(target, p) };
       data = await esGet(ctx.es, p);
     } else {
       if (!ctx.kibanaGet) return { ok: false, content: 'Kibana API is not available in this run.' };
-      if (!kbAllowed(p)) return { ok: false, content: `Not allowed (read-only allow-list): GET ${p} on Kibana.` };
+      if (!kbAllowed(p)) return { ok: false, content: refused(target, p) };
       data = await ctx.kibanaGet(p);
     }
     const clean = compact(stripSecrets(data), { maxArray: Number(args?.maxItems ?? 25) || 25 });
     const json = JSON.stringify(clean);
     return { ok: true, data: clean, target, content: json.length > 9000 ? `${json.slice(0, 9000)}… (cut; ask a narrower path or fewer items)` : json };
   } catch (e: any) {
-    return { ok: false, content: `Failed: ${e?.meta?.body?.error?.reason ?? e?.meta?.body?.error?.type ?? e?.message}` };
+    const reason = e?.meta?.body?.error?.reason ?? e?.meta?.body?.error?.type ?? e?.message;
+    const status = e?.meta?.statusCode ?? e?.statusCode;
+    if (status === 401 || status === 403) return { ok: false, content: `No permission (${status}): this user may not read GET ${p}. ${reason}` };
+    return { ok: false, content: `Failed: ${reason}` };
   }
 }

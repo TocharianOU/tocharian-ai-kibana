@@ -2,6 +2,12 @@
 
 All notable changes to Tocharian AI for Kibana are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin uses [semantic versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-13
+
+### Fixed
+
+- When the model asked the read-only API tool for a path that is not on the allow-list, the answer could report it as a missing permission, for example "cannot list spaces". The tool now says the path is wrong and names the closest allowed paths, such as `api/spaces/space`, so the model retries; only a 401 or 403 from Kibana or Elasticsearch is reported as **No permission**. The tool description also names the paths for spaces, data views, saved objects, connectors, cases and Fleet agents.
+
 ## [1.0.1] - 2026-12-05
 
 ### Added
@@ -40,5 +46,6 @@ First public release.
 - **Licensing:** offline-verified license files, a 30-day trial per Elasticsearch cluster, a 14-day grace period, and a usage report you export yourself.
 - **Kibana 8.17.0 to 9.5.2:** one zip per Kibana patch, 88 versions, each with its checksum in `SHA256SUMS` and `manifest.json`.
 
+[1.0.2]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.2
 [1.0.1]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.1
 [1.0.0]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.0
