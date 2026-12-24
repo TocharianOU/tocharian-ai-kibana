@@ -29,13 +29,14 @@ trap 'exit 143' TERM INT HUP
 "$HERE/matrix.sh" "$VER" --only api --keep --zip "$ZIP" || exit 1
 export STACK_ENV="$TT_HOME/$VER/stack.env"
 python3 - "$HERE" <<'PY' || exit 1
-import sys
+import json, sys
 sys.path.insert(0, sys.argv[1])
 from lib import target, wait
 T = target(['workflow_stack'])
 st, r = T.es_call('POST', '/_license/start_trial?acknowledge=true')
 print('trial license:', st, r)
-if st != 200 or not r.get('trial_was_started'):
+# the API checks before (document level security) may have started it already
+if not (st == 200 and r.get('trial_was_started')) and 'already activated' not in json.dumps(r):
     sys.exit(1)
 def trial():
     st, r = T.call('GET', '/api/licensing/info')
