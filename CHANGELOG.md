@@ -64,6 +64,7 @@ First public release.
 - **Licensing:** offline-verified license files, a 30-day trial per Elasticsearch cluster, a 14-day grace period, and a usage report you export yourself.
 - **Kibana 8.17.0 to 9.5.2:** one zip per Kibana patch, 88 versions, each with its checksum in `SHA256SUMS` and `manifest.json`.
 
+[1.0.3]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.3
 [1.0.2]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.2
 [1.0.1]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.1
 [1.0.0]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.0
