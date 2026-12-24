@@ -4,8 +4,9 @@
  *
  * The charts on the page, with the numbers they show right now.
  *
- * Kibana asks every action attached to the panel notification trigger whether
- * it applies when a panel renders; our (never shown) action uses that to keep
+ * Kibana asks every action attached to the panel notification trigger (the
+ * badge trigger from 9.6) whether it applies when a panel renders; our (never
+ * shown) action uses that to keep
  * a list of the live panels of the page, on dashboards and in any app that
  * renders panels. A panel's data is read from its inspector adapters: the
  * "tables" adapter is the table the chart draws (after formulas, time shifts
@@ -34,7 +35,8 @@ export function registerPanelWatcher(uiActions: any) {
       },
       execute: async () => undefined,
     });
-    attachUiAction(uiActions, 'panelNotification', 'TOCHARIAN_PANEL_WATCH');
+    // from 9.6 there is no notification trigger; panels ask the badge trigger the same way
+    attachUiAction(uiActions, 'panelNotification', 'TOCHARIAN_PANEL_WATCH') || attachUiAction(uiActions, 'panelBadge', 'TOCHARIAN_PANEL_WATCH');
   } catch {
     // older / newer Kibana without this trigger: the panel action still passes its own panel
   }

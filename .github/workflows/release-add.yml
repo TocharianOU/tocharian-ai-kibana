@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       kibana:
-        description: 'Kibana version to add, such as 8.19.27'
+        description: 'Kibana version to add, such as 9.6.1'
         required: true
         type: string
 

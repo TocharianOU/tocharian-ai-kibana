@@ -18,6 +18,7 @@ import { mergeContext, readPageContext } from '../context';
 import { Chat } from '../components/chat';
 import { TocharianMark } from '../components/logo';
 import { ConversationPicker } from '../components/conversation_picker';
+import { ICONS } from '../icons';
 
 /**
  * True when the element sits on a dark header bar. Kibana's classic layout draws its top bar dark in
@@ -124,7 +125,7 @@ export const HeaderButton: React.FC<{ core: CoreStart; api: Api; dataViews?: any
               <EuiFlexItem grow={false}>
                 <EuiButtonEmpty
                   size="xs"
-                  iconType="plusInCircle"
+                  iconType={ICONS.add}
                   onClick={() => {
                     setConvId(undefined);
                     setPrompt(undefined);

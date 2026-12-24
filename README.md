@@ -20,7 +20,7 @@ It runs entirely inside Kibana. The only outbound call is to the model you confi
 
 ## Supported versions
 
-Kibana **8.17.0 to 9.5.7**, every patch, self-managed (tarball, package, Docker or ECK). A plugin loads only into the exact Kibana version it was built for, so each release has one zip per Kibana version. Elastic Cloud Hosted and Serverless do not allow plugins.
+Kibana **8.17.0 to 9.6.0**, every patch, self-managed (tarball, package, Docker or ECK). A plugin loads only into the exact Kibana version it was built for, so each release has one zip per Kibana version. Elastic Cloud Hosted and Serverless do not allow plugins.
 
 ## Quick start
 
@@ -28,7 +28,7 @@ Kibana **8.17.0 to 9.5.7**, every patch, self-managed (tarball, package, Docker 
 2. Install it and restart Kibana:
 
    ```bash
-   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.2-kibana-9.5.7.zip
+   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.3-kibana-9.6.0.zip
    ```
 
 3. In **Stack Management → Kibana → Tocharian AI**, add a model, then ask your first question.

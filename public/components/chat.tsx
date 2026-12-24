@@ -36,6 +36,7 @@ import { DashboardHint } from './dashboard_hint';
 import { VisualCard, href as linkHref } from './visual';
 import { RecentConversations } from './conversation_picker';
 import { PagePreviewButton } from './page_preview';
+import { ICONS } from '../icons';
 
 export interface ChatProps {
   api: Api;
@@ -621,7 +622,7 @@ export const Chat: React.FC<ChatProps> = ({ api, core, conversationId, context, 
         <EuiFlexItem />
         {onOpenFull ? (
           <EuiFlexItem grow={false}>
-            <EuiButtonEmpty size="xs" iconType="popout" onClick={() => onOpenFull(convId)}>
+            <EuiButtonEmpty size="xs" iconType={ICONS.open} onClick={() => onOpenFull(convId)}>
               {t('chat.continue')}
             </EuiButtonEmpty>
           </EuiFlexItem>
@@ -732,7 +733,7 @@ const MetaLine: React.FC<{ meta: NonNullable<DisplayMessage['meta']>; onWrong: (
       </span>
       {meta.masked ? (
         <EuiToolTip content={t('chat.maskedHelp')}>
-          <EuiBadge color="hollow" iconType="eyeClosed">
+          <EuiBadge color="hollow" iconType={ICONS.hidden}>
             {t('chat.masked', { n: meta.masked })}
           </EuiBadge>
         </EuiToolTip>
@@ -752,9 +753,9 @@ const StepsView: React.FC<{ steps: Step[]; collapsed?: boolean }> = ({ steps, co
           {s.status === 'running' ? (
             <EuiLoadingSpinner size="s" />
           ) : s.status === 'done' ? (
-            <EuiIcon type="checkInCircleFilled" color="success" size="s" />
+            <EuiIcon type={ICONS.ok} color="success" size="s" />
           ) : (
-            <EuiIcon type="errorFilled" color="danger" size="s" />
+            <EuiIcon type={ICONS.failed} color="danger" size="s" />
           )}
           <EuiText size="xs">
             <span>
@@ -990,7 +991,7 @@ const WriteCard: React.FC<{ api: Api; core: CoreStart; convId: string; write: Pe
             </EuiFlexItem>
             {write.link ? (
               <EuiFlexItem grow={false}>
-                <EuiButtonEmpty size="xs" iconType="popout" href={linkHref(core, write.link)} target="_blank">
+                <EuiButtonEmpty size="xs" iconType={ICONS.open} href={linkHref(core, write.link)} target="_blank">
                   {t('write.open')}
                 </EuiButtonEmpty>
               </EuiFlexItem>

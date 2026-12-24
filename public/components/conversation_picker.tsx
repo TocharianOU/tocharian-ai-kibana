@@ -11,6 +11,7 @@ import React, { useEffect, useState } from 'react';
 import { EuiButtonEmpty, EuiIcon, EuiListGroup, EuiListGroupItem, EuiLoadingSpinner, EuiPopover, EuiSelectable, EuiSpacer, EuiText } from '@elastic/eui';
 import type { ConversationSummary } from '../../common';
 import { Api, t } from '../services';
+import { ICONS } from '../icons';
 
 const ago = (iso: string) => {
   const s = (Date.now() - Date.parse(iso)) / 1000;
@@ -107,9 +108,9 @@ export const RecentConversations: React.FC<{ api: Api; onSelect: (id: string) =>
         {items.map((c) => (
           <EuiListGroupItem
             key={c.id}
-            iconType={c.running ? 'clock' : 'discuss'}
+            iconType={c.running ? 'clock' : ICONS.conversation}
             label={c.title || '…'}
-            extraAction={{ iconType: 'arrowRight', alwaysShow: true, 'aria-label': c.title, onClick: () => onSelect(c.id) }}
+            extraAction={{ iconType: ICONS.go, alwaysShow: true, 'aria-label': c.title, onClick: () => onSelect(c.id) }}
             onClick={() => onSelect(c.id)}
             wrapText={false}
           />

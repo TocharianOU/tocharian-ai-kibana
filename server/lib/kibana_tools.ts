@@ -75,7 +75,7 @@ export async function describeDashboard(k: KibanaCtx, args: any): Promise<string
   const loaded = new Map<string, any>();
   if (byRef.length) {
     const r = await k.so.bulkGet<any>(byRef.map((x: any) => ({ type: x.type, id: x.id })));
-    for (const o of r.saved_objects) if (!o.error) loaded.set(`${o.type}:${o.id}`, o);
+    for (const o of r.saved_objects as any[]) if (!o.error) loaded.set(`${o.type}:${o.id}`, o);
   }
   const dvIds = new Set<string>();
   for (const r of refs) if (r.type === 'index-pattern') dvIds.add(r.id);
@@ -83,7 +83,7 @@ export async function describeDashboard(k: KibanaCtx, args: any): Promise<string
   const dvTitles = new Map<string, string>();
   if (dvIds.size) {
     const r = await k.so.bulkGet<any>([...dvIds].map((x) => ({ type: 'index-pattern', id: x })));
-    for (const o of r.saved_objects) if (!o.error) dvTitles.set(o.id, o.attributes?.title);
+    for (const o of r.saved_objects as any[]) if (!o.error) dvTitles.set(o.id, o.attributes?.title);
   }
   const lines = panels.slice(0, 40).map((p) => {
     const ref = p.panelRefName ? refs.find((r) => r.name === p.panelRefName || r.name === `${p.panelIndex}:${p.panelRefName}`) : undefined;

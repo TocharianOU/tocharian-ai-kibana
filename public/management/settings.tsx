@@ -123,7 +123,7 @@ export const SettingsPage: React.FC<{ api: Api; core: CoreStart }> = ({ api, cor
               <EuiFormRow helpText={t('set.rwLiftHelp')}>
                 <EuiButtonEmpty
                   size="s"
-                  iconType="unlock"
+                  iconType="lockOpen"
                   onClick={() => {
                     set('readWriteRoles', []);
                     set('readWriteChanges', [...CHANGE_AREAS]);

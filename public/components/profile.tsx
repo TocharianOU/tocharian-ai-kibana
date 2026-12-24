@@ -25,6 +25,7 @@ import {
 import type { Confidence, DatasetProfile, FieldProfile, LicenseState, MaskAction } from '../../common';
 import { Api, t } from '../services';
 import { NotesSection } from './notes';
+import { ICONS } from '../icons';
 
 export const confColor = (c?: Confidence | string) =>
   c === 'confirmed' ? 'success' : c === 'learned' ? 'warning' : c === 'meta' || c === 'ecs' ? 'primary' : 'hollow';
@@ -72,7 +73,7 @@ const SensitivityCell: React.FC<{ f: FieldProfile; editable: boolean; onSet: (c:
   if (!s || s.level !== 'sensitive') return <EuiText size="xs" color="subdued">—</EuiText>;
   return (
     <EuiToolTip content={t(s.source === 'manual' ? 'mask.manual' : 'mask.autoReason', { r: t(`mask.reason.${s.reason ?? 'name'}` as any) })}>
-      <EuiBadge color={s.source === 'manual' ? 'accent' : 'warning'} iconType="eyeClosed" tabIndex={0}>
+      <EuiBadge color={s.source === 'manual' ? 'accent' : 'warning'} iconType={ICONS.hidden} tabIndex={0}>
         {t(ACTION_LABEL[s.action])}
       </EuiBadge>
     </EuiToolTip>
@@ -262,7 +263,7 @@ export const ProfileView: React.FC<{
               {canManage && f.meaning && f.confidence !== 'confirmed' ? (
                 <EuiFlexItem grow={false}>
                   <EuiToolTip content={t('cat.confirm')}>
-                    <EuiButtonIcon iconType="checkInCircleFilled" aria-label={t('cat.confirm')} onClick={() => saveField(f, true)} />
+                    <EuiButtonIcon iconType={ICONS.ok} aria-label={t('cat.confirm')} onClick={() => saveField(f, true)} />
                   </EuiToolTip>
                 </EuiFlexItem>
               ) : null}
@@ -385,7 +386,7 @@ export const ProfileView: React.FC<{
         </EuiFlexItem>
         {onOpenCatalog ? (
           <EuiFlexItem grow={false}>
-            <EuiButtonEmpty size="xs" iconType="popout" onClick={onOpenCatalog}>
+            <EuiButtonEmpty size="xs" iconType={ICONS.open} onClick={onOpenCatalog}>
               {t('cat.openCatalog')}
             </EuiButtonEmpty>
           </EuiFlexItem>

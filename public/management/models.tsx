@@ -19,6 +19,7 @@ import {
 } from '@elastic/eui';
 import { NEW_MODEL, type ModelConnection, type SecretStatus, type TocharianAiSettings } from '../../common';
 import { Api, t } from '../services';
+import { ICONS } from '../icons';
 
 interface Props {
   api: Api;
@@ -117,7 +118,7 @@ export const ModelsSection: React.FC<Props> = (p) => {
         </EuiText>
       ) : null}
       {!ro ? (
-        <EuiButtonEmpty size="s" iconType="plusInCircle" onClick={add}>
+        <EuiButtonEmpty size="s" iconType={ICONS.add} onClick={add}>
           {t('set.modelAdd')}
         </EuiButtonEmpty>
       ) : null}

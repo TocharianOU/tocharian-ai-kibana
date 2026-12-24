@@ -45,7 +45,7 @@ prepare() { # <kibana version>
   node=$(cat "$dir/.nvmrc") || return 1
   node_for "$node" || { echo "Node $node failed"; return 1; }
   node="$BASE/node-$node/bin"
-  # pnpm from 8.19.22, 9.4.8 and 9.5.5 on; 8.19.22 names it only in engines
+  # pnpm from 8.19.22, 9.4.8, 9.5.5 and 9.6.0 on; 8.19.22 names it only in engines
   pm=$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); e=(p.get("engines") or {}).get("pnpm",""); print((p.get("packageManager") or ("pnpm@"+e.lstrip("~^") if e else "")).split("+")[0])' "$dir/package.json")
   [ -x "$node/yarn" ] || as_user env PATH="$node:$PATH" npm install -g yarn@1.22.22 || return 1
   case "$pm" in pnpm@*) as_user env PATH="$node:$PATH" corepack enable --install-directory "$node" pnpm || return 1 ;; esac

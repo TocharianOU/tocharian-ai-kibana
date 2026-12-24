@@ -16,6 +16,7 @@ import { getLens } from '../lens';
 import { DashboardPanel } from './dashboard_panel';
 import { t } from '../services';
 import { chartEvents, type ChartEvents } from '../chart_events';
+import { ICONS } from '../icons';
 
 class Boundary extends React.Component<{ fallback: React.ReactNode; children?: React.ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -210,7 +211,7 @@ export const VisualCard: React.FC<{ core: CoreStart; visual: Visual; onSelect?: 
         ) : null}
         {visual.dashboard ? (
           <EuiFlexItem grow={false}>
-            <EuiButtonEmpty size="xs" iconType="popout" href={href(core, dashboardLink(visual.dashboard.link, range, visual.query))} target="_blank">
+            <EuiButtonEmpty size="xs" iconType={ICONS.open} href={href(core, dashboardLink(visual.dashboard.link, range, visual.query))} target="_blank">
               {t('visual.openDashboard')}
             </EuiButtonEmpty>
           </EuiFlexItem>

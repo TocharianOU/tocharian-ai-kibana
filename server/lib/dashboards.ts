@@ -331,7 +331,7 @@ export async function dashboardsInstalled(so: SavedObjectsClientContract) {
       { type: 'dashboard', id: AUDIT_DASHBOARD_ID },
       { type: 'dashboard', id: USAGE_DASHBOARD_ID },
     ]);
-    return r.saved_objects.every((o) => !o.error);
+    return (r.saved_objects as any[]).every((o) => !o.error);
   } catch {
     return false;
   }

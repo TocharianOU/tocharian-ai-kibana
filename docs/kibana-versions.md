@@ -17,7 +17,10 @@ A Kibana plugin archive only installs into the exact Kibana version it was built
 | Parent of a panel | From 8.18 to at least 9.2 panels get a copy of the dashboard API, not the API itself. | Our charts are also recognized by the shared `children$` object. |
 | Lens | From 8.18 on, the Lens component keeps the callbacks of its first render, and only takes `attributes`. | Stable callbacks. |
 | Page layout | From 9.3 on, an inner element scrolls and `--euiFixedHeadersOffset` is 0. | The height of the app is measured (`public/available_height.ts`). |
-| EUI | No `flush`, `gutterSize` or `size` on list groups, no `delay` on tooltips and no `size` on context menu panels in EUI 116 (9.5). The icon `iInCircle` is gone from 9.2. A name EUI does not know draws an empty icon without an error. | Not used. Our own style for compact lists; icons that exist in every version. The browser checks look for empty icons. |
+| EUI | No `flush`, `gutterSize` or `size` on list groups, no `delay` on tooltips and no `size` on context menu panels in EUI 116 (9.5). The icon `iInCircle` is gone from 9.2. EUI 114 (9.4) added new names for many icons (`plusCircle` for `plusInCircle`, `external` for `popout`…), EUI 123 (9.6) dropped the old names. A name EUI does not know draws an empty icon without an error. | Not used. Our own style for compact lists; icons that exist in every version, or for renamed icons the first name in EUI's `ICON_TYPES` (`pickIcons` in `public/compat.ts`). The browser checks look for empty icons. |
+| Header button | `chrome.navControls` is gone in 9.6; header buttons of AI assistants go to `chrome.controls.aiButton.register`, which takes the same mount function. | `registerHeaderButton`. |
+| Live charts of the page | The panel notification trigger is gone in 9.6. Panels still ask the badge trigger's actions whether they apply, with the panel's API. | The (never shown) panel watcher is attached to the notification trigger, or to the badge trigger where there is none (`public/live_panels.ts`). |
+| Saved objects (server) | From 9.6 the type of a bulk result is a union of objects and errors; the objects themselves are the same. | Results are read as before, with a type cast. |
 | Bundler | The parser of 8.17.0 does not know numeric separators (`30_000`). The type check and jest accept them. | Not used in browser code; a self test checks it. |
 | Dashboards (server) | `DASHBOARD_MARKDOWN` is a panel type of Kibana 9. Controls are published on the dashboard API itself. ES\|QL controls use `?name` and `??name` variables. | Filters, the time slider and ES\|QL variables are read from either API; the server re-run binds the variables. |
 | Rules | Kibana 9.5 does not return `snooze_schedule` and `is_snoozed_until` in its public rule API. It has a new rules app at `/app/rules`. | Page awareness for both rule apps. |
@@ -28,20 +31,20 @@ A Kibana plugin archive only installs into the exact Kibana version it was built
 
 ```bash
 # as a non-root user: newer Kibana tools refuse to run as root
-git clone --depth 1 --branch v9.5.7 https://github.com/elastic/kibana.git && cd kibana
+git clone --depth 1 --branch v9.6.0 https://github.com/elastic/kibana.git && cd kibana
 # Node: the version in .nvmrc
-# Package manager: pnpm from 8.19.22, 9.4.8 and 9.5.5 on (package.json "packageManager", or "engines" in 8.19.22), yarn before
+# Package manager: pnpm from 8.19.22, 9.4.8, 9.5.5 and 9.6.0 on (package.json "packageManager", or "engines" in 8.19.22), yarn before
 node scripts/kbn bootstrap
 git clone https://github.com/TocharianOU/tocharian-ai-kibana.git plugins/tocharian_ai && cd plugins/tocharian_ai
-tools/apply_line.py 9.5.7
-NODE_OPTIONS="--require $PWD/tools/tests/quiet_build.cjs" node ../../scripts/plugin_helpers build --kibana-version 9.5.7
+tools/apply_line.py 9.6.0
+NODE_OPTIONS="--require $PWD/tools/tests/quiet_build.cjs" node ../../scripts/plugin_helpers build --kibana-version 9.6.0
 ```
 
 Check that the archive contains `target/public/tocharianAi.plugin.js`. Kibana's build ends its bundler at the first line the bundler prints, and still reports success without the browser code. `baseline-browser-mapping` 2.8 (9.1.10, 9.2.0) prints such a line because its data is over two months old; `quiet_build.cjs` drops that line. Later versions of it also need `BROWSERSLIST_IGNORE_OLD_DATA=1`, or `quiet_build.cjs`. `matrix.sh` does all of this.
 
 ## Supported versions and checks
 
-Every release has one zip for each Kibana patch from 8.17.0 to 9.5.7 (104 versions, listed in `tools/tests/versions.json`). Every zip is type-checked, unit-tested and built in the Kibana source of its version. The first and the last patch of every minor, and 8.17.3, also get the API and browser checks on a running Kibana, with the official Docker image of that version and a scripted model. The release's `manifest.json` says which checks each zip passed (`full` or `build`).
+Every release has one zip for each Kibana patch from 8.17.0 to 9.6.0 (108 versions, listed in `tools/tests/versions.json`). Every zip is type-checked, unit-tested and built in the Kibana source of its version. The first and the last patch of every minor, and 8.17.3, also get the API and browser checks on a running Kibana, with the official Docker image of that version and a scripted model. The release's `manifest.json` says which checks each zip passed (`full` or `build`).
 
 | Kibana | Node of its source tree | Checks |
 |---|---|---|
@@ -51,7 +54,7 @@ Every release has one zip for each Kibana patch from 8.17.0 to 9.5.7 (104 versio
 | 8.18.0 | 20.18.2 | full |
 | 8.18.8 | 20.19.4 | full |
 | 8.19.0 | 22.17.1 | full |
-| 8.19.26 | 24.22.3 | full |
+| 8.19.27 | 24.24.0 | full |
 | 9.0.0 | 20.18.2 | full |
 | 9.0.8 | 20.19.4 | full |
 | 9.1.0 | 22.17.1 | full |
@@ -63,8 +66,9 @@ Every release has one zip for each Kibana patch from 8.17.0 to 9.5.7 (104 versio
 | 9.4.0 | 24.14.1 | full |
 | 9.4.10 | 24.22.3 | full |
 | 9.5.0 | 24.18.0 | full |
-| 9.5.7 | 24.22.3 | full |
-| every other patch from 8.17.0 to 9.5.7 | the version in its `.nvmrc` | build |
+| 9.5.9 | 24.24.0 | full |
+| 9.6.0 | 24.22.3 | full |
+| every other patch from 8.17.0 to 9.6.0 | the version in its `.nvmrc` | build |
 
 The checks do not cover real models, real data, upgrades from an earlier plugin version, machine learning (turned off in the test stack), or the patches between the first and the last of a minor beyond the build. The Workflows step has its own check on 9.5 (`tools/tests/workflow_stack.sh`): time window, follow-up, wrong time or model, missing privilege, another space, and alert → workflow → investigation → case.
 
@@ -78,7 +82,7 @@ spec:
     spec:
       initContainers:
         - name: install-tocharian-ai
-          command: ["sh", "-c", "bin/kibana-plugin remove tocharianAi >/dev/null 2>&1 || true; bin/kibana-plugin install file:///plugin-src/tocharianAi-1.0.2-kibana-9.5.7.zip"]
+          command: ["sh", "-c", "bin/kibana-plugin remove tocharianAi >/dev/null 2>&1 || true; bin/kibana-plugin install file:///plugin-src/tocharianAi-1.0.3-kibana-9.6.0.zip"]
           volumeMounts:
             - { name: tocharian-plugin-src, mountPath: /plugin-src, readOnly: true }
       volumes:

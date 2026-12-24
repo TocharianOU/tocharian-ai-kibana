@@ -2,10 +2,49 @@
  * Copyright 2026 Tocharian OÜ
  * SPDX-License-Identifier: Elastic-2.0
  *
- * What differs between the Kibana versions the plugin supports (8.17 to 9.5), in one place. One
+ * What differs between the Kibana versions the plugin supports (8.17 to 9.6), in one place. One
  * code base is built for every version: differences are detected from what Kibana offers, never
  * from a version number. No Kibana imports here, so all of it is unit tested (compat.test.ts).
  */
+
+// ---------------------------------------------------------------- header and icons
+
+/**
+ * The button in the header: `navControls.registerRight` up to 9.5; from 9.6 only
+ * `controls.aiButton.register`, which takes the same mount function.
+ */
+export function registerHeaderButton(chrome: any, mount: (el: HTMLElement) => () => void): void {
+  if (typeof chrome.navControls?.registerRight === 'function') chrome.navControls.registerRight({ order: 1010, mount });
+  else chrome.controls.aiButton.register({ content: mount });
+}
+
+/**
+ * Icons that were renamed: EUI 114 (9.4) added the new names beside the old ones, EUI 123 (9.6)
+ * dropped the old ones. A name EUI does not know draws an empty icon without an error, so the
+ * first name this Kibana's EUI knows is used; the old name first keeps older versions unchanged.
+ */
+export const ICON_CHOICES = {
+  add: ['plusInCircle', 'plusCircle'],
+  open: ['popout', 'external'],
+  copy: ['copyClipboard', 'copy'],
+  hidden: ['eyeClosed', 'eyeSlash'],
+  ok: ['checkInCircleFilled', 'checkCircleFill'],
+  failed: ['errorFilled', 'errorFill'],
+  download: ['exportAction', 'export'],
+  go: ['arrowRight', 'chevronSingleRight'],
+  conversation: ['discuss', 'comment'],
+} as const;
+export type IconName = keyof typeof ICON_CHOICES;
+
+/** Each icon's name in an EUI that knows the names in `known` (EUI's `ICON_TYPES`). */
+export function pickIcons(known: readonly string[]): Record<IconName, string> {
+  const has = new Set(known);
+  const out = {} as Record<IconName, string>;
+  for (const [name, choices] of Object.entries(ICON_CHOICES) as Array<[IconName, readonly string[]]>) {
+    out[name] = choices.find((c) => has.has(c)) ?? choices[choices.length - 1];
+  }
+  return out;
+}
 
 // ---------------------------------------------------------------- UI actions
 
@@ -23,7 +62,8 @@ export const TRIGGERS = {
   rowClick: ['ROW_CLICK_TRIGGER', 'on_click_row'],
   applyFilter: ['FILTER_TRIGGER', 'on_apply_filter'],
   panelMenu: ['CONTEXT_MENU_TRIGGER', 'on_open_panel_menu'],
-  panelNotification: ['PANEL_NOTIFICATION_TRIGGER'],
+  panelNotification: ['PANEL_NOTIFICATION_TRIGGER'], // gone in 9.6
+  panelBadge: ['PANEL_BADGE_TRIGGER'],
   discoverCell: ['DISCOVER_CELL_ACTIONS_TRIGGER_ID'],
 } as const;
 export type TriggerName = keyof typeof TRIGGERS;

@@ -2,6 +2,24 @@
 
 All notable changes to Tocharian AI for Kibana are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin uses [semantic versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-24
+
+### Added
+
+- **Kibana 9.6.0, 8.19.27, 9.5.8 and 9.5.9** (4 versions). A release now has one zip for each Kibana patch from 8.17.0 to 9.6.0, 108 versions.
+
+### Changed
+
+- Kibana 9.6 has no `chrome.navControls`: the header button is registered with `chrome.controls.aiButton` there, next to Kibana's own AI assistants.
+- Kibana 9.6 has no panel notification trigger: the live charts of a page are found through the panel badge trigger there.
+- EUI 123 (Kibana 9.6) dropped the old names of renamed icons, which drew as empty icons. Renamed icons now use the name this Kibana's EUI knows.
+
+### Fixed
+
+- The button that lifts the read-write limits in the settings had an empty icon in every Kibana version.
+
+Apart from that icon, the plugin works on Kibana 8.17.0 to 9.5.7 as in 1.0.2; upgrading is optional there.
+
 ## [1.0.2] - 2026-12-13
 
 ### Fixed

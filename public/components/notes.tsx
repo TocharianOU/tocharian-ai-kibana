@@ -22,6 +22,7 @@ import {
 } from '@elastic/eui';
 import type { Note } from '../../common';
 import { Api, t } from '../services';
+import { ICONS } from '../icons';
 
 type Visibility = 'global' | 'space' | 'personal';
 
@@ -162,7 +163,7 @@ export const NotesSection: React.FC<{
             {canManage && n.confidence !== 'confirmed' ? (
               <EuiFlexItem grow={false}>
                 <EuiToolTip content={t('note.confirm')}>
-                  <EuiButtonIcon iconType="checkInCircleFilled" color="success" aria-label={t('note.confirm')} isDisabled={busy} onClick={() => run(() => api.confirmNote(n.id))} />
+                  <EuiButtonIcon iconType={ICONS.ok} color="success" aria-label={t('note.confirm')} isDisabled={busy} onClick={() => run(() => api.confirmNote(n.id))} />
                 </EuiToolTip>
               </EuiFlexItem>
             ) : null}
@@ -259,7 +260,7 @@ export const NotesSection: React.FC<{
             </EuiFormRow>
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiButton size="s" fill iconType="plusInCircle" onClick={add} isLoading={busy} isDisabled={!text.trim()}>
+            <EuiButton size="s" fill iconType={ICONS.add} onClick={add} isLoading={busy} isDisabled={!text.trim()}>
               {t('note.add')}
             </EuiButton>
           </EuiFlexItem>

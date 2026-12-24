@@ -15,6 +15,7 @@ import { useAvailableHeight } from '../available_height';
 import { Api, t } from '../services';
 import { Chat } from '../components/chat';
 import { CatalogPage } from './catalog';
+import { ICONS } from '../icons';
 
 type Route = { page: 'chat'; id?: string } | { page: 'catalog'; dataset?: string };
 
@@ -59,7 +60,7 @@ export const App: React.FC<{ core: CoreStart; api: Api; dataViews?: any; history
           fill
           fullWidth
           size="s"
-          iconType="plusInCircle"
+          iconType={ICONS.add}
           onClick={() => {
             go('/');
             setChatKey((k) => k + 1);

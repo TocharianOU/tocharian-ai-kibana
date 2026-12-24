@@ -13,7 +13,7 @@ import { HeaderButton, onDarkBar } from './integrations/header';
 import { setQueryService } from './context';
 import { setLens } from './lens';
 import { registerChartEventAction } from './chart_events';
-import { attachUiAction, registerUiAction } from './compat';
+import { attachUiAction, registerHeaderButton, registerUiAction } from './compat';
 import { registerPanelWatcher, setFieldFormats } from './live_panels';
 import { DocProfile, IndexProfileTab, dashboardLiveData, panelData, panelTitle } from './integrations/entries';
 import { registerWorkflowStep } from './workflows';
@@ -156,17 +156,14 @@ export class TocharianAiPublicPlugin implements Plugin<void, void, SetupDeps, St
       })
     );
 
-    core.chrome.navControls.registerRight({
-      order: 1010,
-      mount: (el: HTMLElement) => {
-        ReactDOM.render(
-          <KibanaRenderContextProvider {...core}>
-            <HeaderButton core={core} api={api} dataViews={deps.dataViews} darkBar={onDarkBar(el)} />
-          </KibanaRenderContextProvider>,
-          el
-        );
-        return () => ReactDOM.unmountComponentAtNode(el);
-      },
+    registerHeaderButton(core.chrome, (el: HTMLElement) => {
+      ReactDOM.render(
+        <KibanaRenderContextProvider {...core}>
+          <HeaderButton core={core} api={api} dataViews={deps.dataViews} darkBar={onDarkBar(el)} />
+        </KibanaRenderContextProvider>,
+        el
+      );
+      return () => ReactDOM.unmountComponentAtNode(el);
     });
 
     const ui = deps.uiActions;

@@ -12,7 +12,8 @@ g cat-file -e "$FROM^{commit}" 2>/dev/null || { echo "tag $FROM not in $REPO (gi
 g cat-file -e "$TO^{commit}" 2>/dev/null || { echo "tag $TO not in $REPO (git fetch --tags)"; exit 2; }
 
 # module: its path before and after the 8.18 move
-MODULES="dashboard:src/plugins/dashboard:src/platform/plugins/shared/dashboard
+MODULES="chrome:packages/core/chrome:src/core/packages/chrome
+dashboard:src/plugins/dashboard:src/platform/plugins/shared/dashboard
 embeddable:src/plugins/embeddable:src/platform/plugins/shared/embeddable
 ui_actions:src/plugins/ui_actions:src/platform/plugins/shared/ui_actions
 data:src/plugins/data:src/platform/plugins/shared/data
@@ -27,9 +28,10 @@ cases:x-pack/plugins/cases:x-pack/platform/plugins/shared/cases
 alerting:x-pack/plugins/alerting:x-pack/platform/plugins/shared/alerting
 actions:x-pack/plugins/actions:x-pack/platform/plugins/shared/actions"
 
-SYMBOLS="dashboard:DashboardRenderer onApiAvailable validateLoadedSavedObject getInitialInput setTimeRange isEmbeddedExternally getCreationOptions
+SYMBOLS="chrome:navControls registerRight aiButton
+dashboard:DashboardRenderer onApiAvailable validateLoadedSavedObject getInitialInput setTimeRange isEmbeddedExternally getCreationOptions
 embeddable:VALUE_CLICK_TRIGGER MULTI_VALUE_CLICK_TRIGGER SELECT_RANGE_TRIGGER CONTEXT_MENU_TRIGGER
-ui_actions:getTrigger executeTriggerActions registerAction registerActionAsync attachAction getTriggerCompatibleActions
+ui_actions:getTrigger executeTriggerActions registerAction registerActionAsync attachAction getTriggerCompatibleActions PANEL_NOTIFICATION_TRIGGER PANEL_BADGE_TRIGGER
 data:FILTER_TRIGGER
 lens:EmbeddableComponent onBrushEnd onFilter onTableRowClick navigateToPrefilledEditor hasCompatibleActions formBased textBased adHocDataViews internalReferences
 unified_doc_viewer:DocViewsRegistry

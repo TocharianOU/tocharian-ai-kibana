@@ -37,7 +37,7 @@ class ApplyLine(unittest.TestCase):
             return f.read()
 
     def test_older_versions_are_untouched(self):
-        for v in ('8.19.26', '9.0.0', '9.4.10'):
+        for v in ('8.19.27', '9.0.0', '9.4.10'):
             self.assertEqual(apply_line.apply(v, self.dir), [])
         self.assertEqual(self.read('server/a.ts'), 'base')
 
@@ -373,14 +373,14 @@ class ReleaseFiles(unittest.TestCase):
 class KibanaWatch(unittest.TestCase):
     def test_new_patches_and_minors(self):
         import kibana_watch
-        versions = {'kibana': ['8.17.0', '8.17.1', '9.5.7']}
-        tags = ['v8.16.9', 'v8.17.0', 'v8.17.1', 'v8.17.2', 'v9.5.7', 'v9.5.8', 'v9.6.0', 'v9.6.0-rc1', 'v10.0.0', 'v8.17.2']
+        versions = {'kibana': ['8.17.0', '8.17.1', '9.6.0']}
+        tags = ['v8.16.9', 'v8.17.0', 'v8.17.1', 'v8.17.2', 'v9.6.0', 'v9.6.1', 'v9.7.0', 'v9.7.0-rc1', 'v10.0.0', 'v8.17.2']
         new, text = kibana_watch.report(tags, versions)
-        self.assertEqual(new, ['8.17.2', '9.5.8', '9.6.0', '10.0.0'])
+        self.assertEqual(new, ['8.17.2', '9.6.1', '9.7.0', '10.0.0'])
         patches, ported = text.split('**New minor')
-        self.assertIn('- 9.5.8', patches)
+        self.assertIn('- 9.6.1', patches)
         self.assertIn('- 8.17.2', patches)
-        self.assertIn('- 9.6.0', ported)
+        self.assertIn('- 9.7.0', ported)
         self.assertIn('- 10.0.0', ported)
         self.assertEqual(kibana_watch.report(['v8.17.0'], versions)[0], [])
 

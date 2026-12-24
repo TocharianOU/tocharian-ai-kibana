@@ -10,6 +10,7 @@ import React, { useEffect, useState } from 'react';
 import { EuiButtonEmpty, EuiFlexGroup, EuiFlexItem, EuiIcon, EuiLoadingSpinner, EuiPanel, EuiText, EuiToolTip } from '@elastic/eui';
 import type { DashboardFinding, DashboardInsights, PageContext } from '../../common';
 import { Api, t } from '../services';
+import { ICONS } from '../icons';
 
 const when = (f: DashboardFinding) => {
   if (!f.from) return '';
@@ -70,7 +71,7 @@ export const DashboardHint: React.FC<{ api: Api; ctx: PageContext; onAsk: (q: st
   if (!d.findings.length) {
     return (
       <EuiText size="xs" color="subdued" style={{ marginBottom: 6 }} data-test-subj="tocharianAiDashHint">
-        <EuiIcon type="checkInCircleFilled" size="s" /> {t('dash.none', { n: checked })}
+        <EuiIcon type={ICONS.ok} size="s" /> {t('dash.none', { n: checked })}
         {skipped.length ? (
           <EuiToolTip content={<span style={{ whiteSpace: 'pre-line' }}>{skippedTip}</span>}>
             <span> · {t('dash.skipped', { n: skipped.length })}</span>

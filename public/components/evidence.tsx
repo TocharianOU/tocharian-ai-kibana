@@ -17,6 +17,7 @@ import rison from '@kbn/rison';
 import type { CoreStart } from '@kbn/core/public';
 import type { Evidence } from '../../common';
 import { t } from '../services';
+import { ICONS } from '../icons';
 
 export const EvidenceView: React.FC<{ evidence: Evidence; core: CoreStart; onClose: () => void }> = ({ evidence: e, core, onClose }) => {
   const [copied, setCopied] = useState(false);
@@ -158,7 +159,7 @@ export const EvidenceView: React.FC<{ evidence: Evidence; core: CoreStart; onClo
       <EuiSpacer size="m" />
       <EuiFlexGroup gutterSize="s" responsive={false} wrap>
         <EuiFlexItem grow={false}>
-          <EuiButtonEmpty size="xs" iconType="copyClipboard" onClick={copy}>
+          <EuiButtonEmpty size="xs" iconType={ICONS.copy} onClick={copy}>
             {copied ? t('ev.copied') : t('ev.copy')}
           </EuiButtonEmpty>
         </EuiFlexItem>

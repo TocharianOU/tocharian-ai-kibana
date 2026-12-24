@@ -19,6 +19,7 @@ import {
 import type { CoreStart } from '@kbn/core/public';
 import { TRIAL_DAYS, type Feature, type LicenseState } from '../../common';
 import { Api, t } from '../services';
+import { ICONS } from '../icons';
 
 export const FEATURE_KEY: Record<Feature, 'lic.fMasking' | 'lic.fRw' | 'lic.fDashboards'> = {
   masking: 'lic.fMasking',
@@ -251,12 +252,12 @@ export const LicensePanel: React.FC<{ api: Api; license: LicenseState; canManage
                 />
               </EuiFlexItem>
               <EuiFlexItem grow={false}>
-                <EuiButtonEmpty size="s" iconType="copyClipboard" onClick={() => setPaste('')}>
+                <EuiButtonEmpty size="s" iconType={ICONS.copy} onClick={() => setPaste('')}>
                   {t('lic.paste')}
                 </EuiButtonEmpty>
               </EuiFlexItem>
               <EuiFlexItem grow={false}>
-                <EuiButtonEmpty size="s" iconType="exportAction" onClick={exportReport}>
+                <EuiButtonEmpty size="s" iconType={ICONS.download} onClick={exportReport}>
                   {t('lic.report')}
                 </EuiButtonEmpty>
               </EuiFlexItem>
@@ -356,12 +357,12 @@ export const DashboardsPanel: React.FC<{ api: Api; core: CoreStart; licensed: bo
         {state?.installed ? (
           <>
             <EuiFlexItem grow={false}>
-              <EuiButtonEmpty size="s" iconType="popout" href={href(state.audit)} target="_blank">
+              <EuiButtonEmpty size="s" iconType={ICONS.open} href={href(state.audit)} target="_blank">
                 {t('dash.openAudit')}
               </EuiButtonEmpty>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiButtonEmpty size="s" iconType="popout" href={href(state.usage)} target="_blank">
+              <EuiButtonEmpty size="s" iconType={ICONS.open} href={href(state.usage)} target="_blank">
                 {t('dash.openUsage')}
               </EuiButtonEmpty>
             </EuiFlexItem>

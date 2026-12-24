@@ -237,7 +237,7 @@ async function panelSpecs(so: SavedObjectsClientContract, id: string): Promise<{
   const loaded = new Map<string, any>();
   if (byRef.length) {
     const r = await so.bulkGet<any>(byRef.map((x: any) => ({ type: x.type, id: x.id })));
-    for (const o of r.saved_objects) if (!o.error) loaded.set(`${o.type}:${o.id}`, o);
+    for (const o of r.saved_objects as any[]) if (!o.error) loaded.set(`${o.type}:${o.id}`, o);
   }
   const dvCache = new Map<string, { title?: string; timeField?: string }>();
   const dataView = async (dvId?: string, adHoc?: any) => {

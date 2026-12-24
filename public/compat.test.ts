@@ -2,13 +2,43 @@
  * Copyright 2026 Tocharian OÜ
  * SPDX-License-Identifier: Elastic-2.0
  */
-import { attachUiAction, interceptTriggers, onlyPanel, registerUiAction, singlePanelOptions } from './compat';
+import { ICON_CHOICES, attachUiAction, interceptTriggers, onlyPanel, pickIcons, registerHeaderButton, registerUiAction, singlePanelOptions } from './compat';
 
 const freeze = (o: any): any => {
   if (o && typeof o === 'object') Object.values(o).forEach(freeze);
   return Object.freeze(o);
 };
 const timeRange = { from: '2026-01-01T00:00:00.000Z', to: '2026-01-02T00:00:00.000Z' };
+
+describe('registerHeaderButton', () => {
+  const mount = () => () => {};
+  it('uses navControls up to 9.5', () => {
+    const chrome = { navControls: { registerRight: jest.fn() }, controls: { aiButton: { register: jest.fn() } } };
+    registerHeaderButton(chrome, mount);
+    expect(chrome.navControls.registerRight).toHaveBeenCalledWith({ order: 1010, mount });
+    expect(chrome.controls.aiButton.register).not.toHaveBeenCalled();
+  });
+  it('uses controls.aiButton from 9.6', () => {
+    const chrome = { controls: { aiButton: { register: jest.fn() } } };
+    registerHeaderButton(chrome, mount);
+    expect(chrome.controls.aiButton.register).toHaveBeenCalledWith({ content: mount });
+  });
+});
+
+describe('pickIcons', () => {
+  it('keeps the old names where they exist (up to 9.5)', () => {
+    const icons = pickIcons(Object.values(ICON_CHOICES).flat());
+    expect(icons.add).toBe('plusInCircle');
+    expect(icons.open).toBe('popout');
+  });
+  it('takes the new names when the old ones are gone (9.6)', () => {
+    const icons = pickIcons(['plusCircle', 'external', 'copy', 'eyeSlash', 'checkCircleFill', 'errorFill', 'export', 'chevronSingleRight', 'comment']);
+    expect(icons).toEqual({ add: 'plusCircle', open: 'external', copy: 'copy', hidden: 'eyeSlash', ok: 'checkCircleFill', failed: 'errorFill', download: 'export', go: 'chevronSingleRight', conversation: 'comment' });
+  });
+  it('falls back to the newest name', () => {
+    expect(pickIcons([]).add).toBe('plusCircle');
+  });
+});
 
 describe('registerUiAction', () => {
   const def = { id: 'A', execute: async () => {} };
