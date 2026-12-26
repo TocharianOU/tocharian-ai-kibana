@@ -16,7 +16,7 @@ SECRETS = [r'-----BEGIN [A-Z ]*PRIVATE KEY-----', r'\bsk-(?:or-v1-|ant-|proj-)?[
            r'\bgithub_pat_[A-Za-z0-9_]{30,}', r'\bAKIA[0-9A-Z]{16}\b', r'\broot@[0-9a-z]']
 PRIVATE_FILES = re.compile(r'(^|/)(local\.env|secrets\.env|stack\.env|\.env|[^/]+\.(pem|key|p12))$')
 # model answers may be in Chinese: the answer parser recognizes these markers
-NOT_ENGLISH_OK = {'public/components/answer.tsx'}
+NOT_ENGLISH_OK = {'public/unsupported.ts', 'public/unsupported.test.ts'}
 # documentation / well-known resolver addresses are fine; any other public address is a machine of someone
 ADDRESS = re.compile(r'(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.]*\d)')
 

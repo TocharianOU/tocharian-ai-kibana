@@ -5,8 +5,8 @@ import { separateTables } from './table_spacing';
 
 describe('separateTables', () => {
   it('puts a blank line between a title and the table right under it', () => {
-    expect(separateTables('**Top SSH brute-forcers** [E1]\n| IP | Attempts |\n|---|---|\n| 1.2.3.4 | 928 |')).toBe(
-      '**Top SSH brute-forcers** [E1]\n\n| IP | Attempts |\n|---|---|\n| 1.2.3.4 | 928 |'
+    expect(separateTables('**Top SSH brute-forcers** [E1]\n| IP | Attempts |\n|---|---|\n| 192.0.2.4 | 928 |')).toBe(
+      '**Top SSH brute-forcers** [E1]\n\n| IP | Attempts |\n|---|---|\n| 192.0.2.4 | 928 |'
     );
   });
 
