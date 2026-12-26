@@ -33,7 +33,10 @@ export const EvidenceView: React.FC<{ evidence: Evidence; core: CoreStart; onClo
   const openDiscover = () => {
     if (e.kind !== 'esql') return;
     const a = rison.encode({ query: { esql: e.query.replace(/\n\| LIMIT \d+$/, '') }, dataSource: { type: 'esql' } });
-    core.application.navigateToApp('discover', { path: `#/?_a=${a}` });
+    // Discover's time picker also filters an ES|QL query: give it the time range the query ran
+    // with (the automatic one), or a range wide enough for the query's own conditions to decide
+    const g = rison.encode({ time: e.timeRange ? { from: e.timeRange.from, to: e.timeRange.to } : { from: 'now-10y', to: 'now' } });
+    core.application.navigateToApp('discover', { path: `#/?_g=${g}&_a=${a}` });
   };
   const rows = e.rows ?? [];
   return (

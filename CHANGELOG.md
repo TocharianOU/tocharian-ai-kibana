@@ -7,6 +7,8 @@ All notable changes to Tocharian AI for Kibana are listed here. The format follo
 ### Fixed
 
 - A table written right under a line of text, without a blank line between them, showed as raw `| a | b |` text in the answer. It now shows as a table.
+- **Open in Discover** on an ES|QL evidence opened Discover with its default time range (often the last 15 minutes), so Discover showed other numbers than the evidence. It now opens with the time range the query ran with, or a wide one when the query sets its own.
+- A line the model marked as not supported in bold (`**UNSUPPORTED:** ...`) showed as plain text instead of a warning.
 
 ## [1.0.3] - 2026-12-24
 
