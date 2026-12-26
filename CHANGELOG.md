@@ -2,6 +2,12 @@
 
 All notable changes to Tocharian AI for Kibana are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin uses [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- A table written right under a line of text, without a blank line between them, showed as raw `| a | b |` text in the answer. It now shows as a table.
+
 ## [1.0.3] - 2026-12-24
 
 ### Added
