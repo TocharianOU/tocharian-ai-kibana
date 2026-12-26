@@ -27,7 +27,7 @@ A Kibana plugin only loads into the exact Kibana version it was built for, so th
 
    The output is a single version number, for example `9.6.0`. We use `9.6.0` in the rest of this tutorial; use your own version wherever it appears.
 
-2. From the repository's **Releases** page, download `tocharianAi-1.0.3-kibana-9.6.0.zip` and `SHA256SUMS` into the same folder.
+2. From the repository's **Releases** page, download `tocharianAi-1.0.4-kibana-9.6.0.zip` and `SHA256SUMS` into the same folder.
 
 3. Check the download:
 
@@ -37,14 +37,14 @@ A Kibana plugin only loads into the exact Kibana version it was built for, so th
 
    On macOS, use `shasum -a 256 --check --ignore-missing SHA256SUMS`.
 
-   You should see `tocharianAi-1.0.3-kibana-9.6.0.zip: OK`.
+   You should see `tocharianAi-1.0.4-kibana-9.6.0.zip: OK`.
 
 ## Step 2: Install the plugin
 
 1. From the Kibana home directory, install the zip:
 
    ```bash
-   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.3-kibana-9.6.0.zip
+   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.4-kibana-9.6.0.zip
    ```
 
    The last line of the output is `Plugin installation complete`.

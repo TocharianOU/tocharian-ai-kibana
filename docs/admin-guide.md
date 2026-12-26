@@ -58,7 +58,7 @@ The names in brackets are the feature names a license file lists. [Manage the li
 
    ```bash
    cd /path/to/kibana-9.6.0
-   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.3-kibana-9.6.0.zip
+   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.4-kibana-9.6.0.zip
    ```
 
 3. Open **Stack Management → Kibana → Tocharian AI** and [add a model](#add-a-model).
