@@ -20,7 +20,7 @@ It runs entirely inside Kibana. The only outbound call is to the model you confi
 
 ## Supported versions
 
-Kibana **8.17.0 to 9.6.0**, every patch, self-managed (tarball, package, Docker or ECK). A plugin loads only into the exact Kibana version it was built for, so each release has one zip per Kibana version. Elastic Cloud Hosted and Serverless do not allow plugins.
+Kibana **8.17.0 and later**, every patch, with new Kibana releases added as they come out (this release: 8.17.0 to 9.6.0), self-managed (tarball, package, Docker or ECK). A plugin loads only into the exact Kibana version it was built for, so each release has one zip per Kibana version. Elastic Cloud Hosted and Serverless do not allow plugins.
 
 ## Quick start
 
