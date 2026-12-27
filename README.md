@@ -28,25 +28,18 @@ Kibana **8.17.0 to 9.6.0**, every patch, self-managed (tarball, package, Docker 
 2. Install it and restart Kibana:
 
    ```bash
-   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.4-kibana-9.6.0.zip
+   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.5-kibana-9.6.0.zip
    ```
 
 3. In **Stack Management → Kibana → Tocharian AI**, add a model, then ask your first question.
 
 The full walkthrough, including the encryption key and sample data, is in [Get started](docs/getting-started.md).
 
-## Editions
+## Free, every feature
 
-| | Free | With a license |
-|---|---|---|
-| Questions, evidence, charts, page awareness, data catalog, knowledge, background investigations, API | ✓ | ✓ |
-| Read-write mode: confirmed changes to documents, dashboards, cases, alerts and rules | ✓ | ✓ |
-| Activity records | ✓ | ✓ |
-| Sensitive data masking | | ✓ |
-| Read-write controls: which roles can use read-write mode, and what it can change | | ✓ |
-| Built-in audit and usage dashboards | | ✓ |
+Every feature is free: questions with evidence, charts, page awareness, the data catalog, knowledge, background investigations, the API, read-write mode with its role and change limits, sensitive data masking, activity records and the built-in dashboards. There is no license key and nothing to activate.
 
-Licenses are files verified offline inside Kibana. A 30-day trial starts from the settings page.
+Need help rolling it out, sizing a local model, or a support agreement? [Tocharian OÜ](https://tocharian.eu/contact) offers these as services.
 
 ## Documentation
 
@@ -54,7 +47,7 @@ Licenses are files verified offline inside Kibana. A 30-day trial starts from th
 |---|---|
 | [Get started](docs/getting-started.md) | Install, connect a model, ask the first question |
 | [User guide](docs/user-guide.md) | Asking, evidence, charts, conversations, investigations, confirming changes |
-| [Administrator guide](docs/admin-guide.md) | Settings, privileges, models, masking, license, storage, upgrade |
+| [Administrator guide](docs/admin-guide.md) | Settings, privileges, models, masking, storage, upgrade |
 | [Security and privacy](docs/security-privacy.md) | What the model sees, masking, privileges, audit |
 | [API](docs/api.md) | Investigations from alerting rules, Elastic Workflows and scripts |
 | [Page awareness](docs/page-awareness.md) | What is read on each Kibana page |

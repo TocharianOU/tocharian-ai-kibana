@@ -67,9 +67,9 @@ describe('read-write access', () => {
   });
 });
 
-describe('read-write settings and the license', () => {
+describe('read-write settings', () => {
   // the settings route with stand-ins for Kibana and the services
-  const setup = (features: string[]) => {
+  const setup = () => {
     const handlers: Record<string, any> = {};
     const router: any = {
       get: (o: any, h: any) => (handlers[`GET ${o.path}`] = h),
@@ -91,7 +91,6 @@ describe('read-write settings and the license', () => {
         secretStatuses: async () => ({}),
         choices: () => [],
       },
-      license: { state: async () => ({ status: features.length ? 'active' : 'none', features, frozen: [] }) },
       audit: { log: async () => undefined },
       spaceOf: () => 'default',
       migration: { status: { done: true } },
@@ -112,25 +111,20 @@ describe('read-write settings and the license', () => {
     return { put, get, saved };
   };
 
-  it('without a license, the switch changes but restrictions cannot be added', async () => {
-    const { put, saved } = setup([]);
-    await put({ allowReadWrite: false, readWriteRoles: ['sec'], readWriteChanges: ['cases'] });
-    expect(saved[0]).toEqual({ allowReadWrite: false });
+  it('saves the switch, the roles and the changes', async () => {
+    const { put, saved } = setup();
+    await put({ allowReadWrite: false, readWriteRoles: ['ops', 'sec'], readWriteChanges: ['cases'] });
+    expect(saved[0]).toEqual({ allowReadWrite: false, readWriteRoles: ['ops', 'sec'], readWriteChanges: ['cases'] });
   });
-  it('without a license, restrictions left by an earlier license can be lifted', async () => {
-    const { put, saved } = setup([]);
+  it('restrictions can be lifted', async () => {
+    const { put, saved } = setup();
     await put({ readWriteRoles: [], readWriteChanges: [...CHANGE_AREAS] });
     expect(saved[0]).toEqual({ readWriteRoles: [], readWriteChanges: CHANGE_AREAS });
   });
-  it('with a license, the roles and changes are saved', async () => {
-    const { put, saved } = setup(['rw']);
-    await put({ readWriteRoles: ['ops', 'sec'], readWriteChanges: ['cases'] });
-    expect(saved[0]).toEqual({ readWriteRoles: ['ops', 'sec'], readWriteChanges: ['cases'] });
-  });
   it('tells the user whether read-write mode is open to them', async () => {
-    const { get } = setup([]);
+    const { get } = setup();
     const r = await get();
-    // saved restrictions stay in force without a license: viewer is not one of the roles
+    // viewer is not one of the roles
     expect(r.body.readWrite).toEqual({ allowed: false, reason: 'role', changes: [] });
   });
 });

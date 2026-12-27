@@ -22,7 +22,7 @@ import {
   EuiTitle,
   EuiToolTip,
 } from '@elastic/eui';
-import type { Confidence, DatasetProfile, FieldProfile, LicenseState, MaskAction } from '../../common';
+import type { Confidence, DatasetProfile, FieldProfile, MaskAction } from '../../common';
 import { Api, t } from '../services';
 import { NotesSection } from './notes';
 import { ICONS } from '../icons';
@@ -30,8 +30,6 @@ import { ICONS } from '../icons';
 export const confColor = (c?: Confidence | string) =>
   c === 'confirmed' ? 'success' : c === 'learned' ? 'warning' : c === 'meta' || c === 'ecs' ? 'primary' : 'hollow';
 export const confLabel = (c?: Confidence | string) => (c ? t(`conf.${c}` as any) : '');
-
-let licenseCache: Promise<LicenseState> | undefined;
 
 type SensChoice = 'none' | MaskAction;
 const ACTION_LABEL: Record<MaskAction, 'mask.pseudonymize' | 'mask.partial' | 'mask.drop'> = {
@@ -100,14 +98,7 @@ export const ProfileView: React.FC<{
   const [descEdit, setDescEdit] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [user, setUser] = useState<string | undefined>();
-  const [license, setLicense] = useState<LicenseState | undefined>();
   const [onlySensitive, setOnlySensitive] = useState(false);
-  useEffect(() => {
-    licenseCache = licenseCache ?? api.license();
-    licenseCache.then(setLicense).catch(() => (licenseCache = undefined));
-  }, [api]);
-  const maskingEditable = canManage && Boolean(license?.features.includes('masking'));
-  const showSensitivity = Boolean(license && (license.features.includes('masking') || license.frozen.includes('masking')));
 
   const setSensitivity = async (f: FieldProfile, c: SensChoice) => {
     const level = c === 'none' ? 'none' : 'sensitive';
@@ -220,15 +211,11 @@ export const ProfileView: React.FC<{
             </EuiText>
           ),
       },
-      ...(showSensitivity
-        ? [
-            {
-              name: t('mask.column'),
-              width: maskingEditable ? '150px' : '110px',
-              render: (f: FieldProfile) => <SensitivityCell f={f} editable={maskingEditable} onSet={(c) => setSensitivity(f, c)} />,
-            } as EuiBasicTableColumn<FieldProfile>,
-          ]
-        : []),
+      {
+        name: t('mask.column'),
+        width: canManage ? '150px' : '110px',
+        render: (f: FieldProfile) => <SensitivityCell f={f} editable={canManage} onSet={(c) => setSensitivity(f, c)} />,
+      } as EuiBasicTableColumn<FieldProfile>,
       {
         field: 'confidence',
         name: t('cat.source'),
@@ -272,7 +259,7 @@ export const ProfileView: React.FC<{
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [editing, draft, canManage, profile, showSensitivity, maskingEditable]
+    [editing, draft, canManage, profile]
   );
 
   if (loading) return <EuiLoadingSpinner size="l" />;
@@ -374,11 +361,9 @@ export const ProfileView: React.FC<{
         <EuiFlexItem grow={false}>
           <EuiSwitch compressed label={t('cat.onlyUnconfirmed')} checked={onlyPending} onChange={(e) => setOnlyPending(e.target.checked)} />
         </EuiFlexItem>
-        {showSensitivity ? (
-          <EuiFlexItem grow={false}>
-            <EuiSwitch compressed label={t('mask.onlySensitive', { n: sensitiveCount })} checked={onlySensitive} onChange={(e) => setOnlySensitive(e.target.checked)} />
-          </EuiFlexItem>
-        ) : null}
+        <EuiFlexItem grow={false}>
+          <EuiSwitch compressed label={t('mask.onlySensitive', { n: sensitiveCount })} checked={onlySensitive} onChange={(e) => setOnlySensitive(e.target.checked)} />
+        </EuiFlexItem>
         <EuiFlexItem grow={false}>
           <EuiButtonEmpty size="xs" iconType="refresh" onClick={() => load(true)}>
             {t('cat.rescan')}

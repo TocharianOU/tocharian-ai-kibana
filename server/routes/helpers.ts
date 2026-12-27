@@ -149,11 +149,10 @@ export async function startRun(
   const settings = s.settings.forModel(stored, modelId);
   const fallbackId = stored.fallbackModelId && stored.fallbackModelId !== modelId ? stored.fallbackModelId : '';
   const fallback = fallbackId ? s.settings.forModel(stored, fallbackId) : undefined;
-  const lic = await s.license.state();
   const es = core.elasticsearch.client.asCurrentUser;
   const rwAccess = readWriteAccess(settings, who.roles);
   const mode: Mode = body.mode === 'rw' && rwAccess.allowed ? 'rw' : 'ro';
-  const maskOn = settings.maskingEnabled && (lic.features.includes('masking') || lic.frozen.includes('masking'));
+  const maskOn = settings.maskingEnabled;
 
   let conv = body.conversationId ? await s.conversations.get(body.conversationId, who, space) : undefined;
   if (conv) {

@@ -11,7 +11,7 @@ If Tocharian AI is not installed yet, start with [Get started](getting-started.m
 - The **Tocharian AI** feature privilege `read` in your Kibana role. An administrator sets it in role management. Without it, the app, the header button and the other entry points do not appear.
 - Read access to the data you ask about. Every query runs as you, so you only get answers from data your Elasticsearch and Kibana privileges allow.
 
-Everything in this guide works in every edition. With a Tocharian AI license, sensitive values are also masked before the model sees them; see [Editions](admin-guide.md#editions).
+Everything in this guide is free. When an administrator marks fields as sensitive, their values are masked before the model sees them; see [Mask sensitive fields](admin-guide.md#mask-sensitive-fields).
 
 ## Open Tocharian AI
 

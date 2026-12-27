@@ -158,8 +158,7 @@ export function registerChatRoutes(router: IRouter, svc: Svc) {
       const core = await ctx.core;
       const space = s.spaceOf(req);
       const settings = await s.settings.get();
-      const lic = await s.license.state();
-      const maskOn = settings.maskingEnabled && (lic.features.includes('masking') || lic.frozen.includes('masking'));
+      const maskOn = settings.maskingEnabled;
       const masker = new Masker({ enabled: maskOn, fieldRules: maskOn ? await s.profiles.sensitiveFields() : new Map(), contentScan: settings.maskingContentScan, salt: newSalt(), map: {} });
       try {
         const r = await pagePreview({

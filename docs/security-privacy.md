@@ -66,7 +66,7 @@ Limits keep the request within what a model handles reliably. When they apply, c
 
 ## Masking
 
-Masking replaces sensitive values before anything is sent to the model. It needs a license or the trial; in the free edition the model sees values as they are.
+Masking replaces sensitive values before anything is sent to the model.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/masking.dark.png">
@@ -97,7 +97,6 @@ Knowledge outlives a conversation and other people read it. So when someone save
 - The content scan finds values by their format. A personal name or an address in free text has no fixed format; mark such fields in the data catalog.
 - *Partly hidden* shows part of a value (`j***@example.com`, `***1234`). Use *code name* or *not provided* when no part may be seen.
 - Profiles do not sample values of fields marked sensitive. If the sensitivity rules cannot be read, no values are sampled at all.
-- When a license ends, masking keeps applying its last rules, and they can no longer be changed. While the license cannot be read, for example during an Elasticsearch restart, masking stays on.
 
 ## Privileges and ownership
 
@@ -120,7 +119,7 @@ A conversation belongs to a user in a realm. A native `admin` and an LDAP `admin
 
 ## Read-only by default
 
-Every conversation starts read-only. Read-write mode needs an administrator to allow it and the user to switch the conversation to read-write. With a license, administrators can also limit it to some roles and to some kinds of change (documents, dashboards, cases, alerts, rules); see [Limit who can use it](admin-guide.md#limit-who-can-use-it-and-what-it-can-change). The automation API and the Workflows step are always read-only.
+Every conversation starts read-only. Read-write mode needs an administrator to allow it and the user to switch the conversation to read-write. Administrators can also limit it to some roles and to some kinds of change (documents, dashboards, cases, alerts, rules); see [Limit who can use it](admin-guide.md#limit-who-can-use-it-and-what-it-can-change). The automation API and the Workflows step are always read-only.
 
 In read-write mode the model proposes; it does not act. Each proposal appears as a card that states exactly what will happen. Before a user sees a dashboard card, the plugin has run every panel's query and shows real rows; before an alerting rule card, it has run the rule's query on the last 24 hours. Nothing changes until the user confirms, and the change runs with that user's privileges. A change is executed once, even if two people or two browser tabs confirm it at the same time. Connectors, which hold passwords and tokens, are never created by the plugin.
 

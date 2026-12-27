@@ -27,18 +27,12 @@ Run this list for every release and for every Kibana version the plugin is built
 | S4 | Limited user adds a personal note in the catalog. | Saved (no permission error). |
 | S5 | Restart Kibana. | Starts; the app works; nothing is migrated twice. |
 
-## 2. License
+## 2. Every feature without a license
 
 | ID | Step | Expected |
 |---|---|---|
-| L1 [A] | `GET /internal/tocharian_ai/license` | Shows the installed license (or `none`). |
-| L2 | Upload a valid license (settings page, file and paste). | Status active, company, type, expiry and features shown. |
-| L3 | Upload a tampered license (change one character of `issuedTo`). | Rejected: signature invalid. Previous license stays. |
-| L4 | License with `maxVersion` lower than the plugin version. | Status invalid / not valid for this version. |
-| L5 | License expired less than 14 days ago. | Status grace, days left shown; enterprise features still work. |
-| L6 | License expired more than 14 days ago. | Masking keeps applying its rules but they cannot be changed; read-write mode still works and its limits keep their last values, which can only be removed; dashboards install refused. |
-| L7 | Remove the license. | Free edition: chat and read-write mode work; masking, the read-write controls and the dashboards are locked with a hint. Restrictions saved earlier stay and can only be removed. |
-| L8 | Export the usage report. | JSON file downloads; contains counts for the last 30 days; nothing is sent anywhere. |
+| L1 | Fresh install, no license. | Masking, the read-write limits and the dashboards install work; the settings page has no License block. |
+| L2 | Upgrade from 1.0.4 with a license or trial installed. | Kibana starts; the old license is ignored; settings, masking rules and read-write limits are unchanged. |
 
 ## 3. Chat and evidence
 
@@ -72,7 +66,7 @@ Run this list for every release and for every Kibana version the plugin is built
 | A3 | Call with an API key of a user who cannot read the index. | No data from that index. |
 | A4 | Call from a webhook connector of an alerting rule. | Investigation recorded; visible in the user's conversations. |
 
-## 6. Masking (license feature)
+## 6. Masking
 
 | ID | Step | Expected |
 |---|---|---|
@@ -158,7 +152,7 @@ Open the flyout on the page, click the inspect icon (**What Tocharian AI sees**)
 | E5 | Ask two questions, edit the first. | Note "answers after this question are replaced"; afterwards one question and its new answer; the model does not remember the removed turns. |
 | E6 | Edit while a run is active / in someone else's conversation. | Not possible (no edit icon while running; not found for others). |
 
-## 10. Dashboards (license feature)
+## 10. Dashboards
 
 | ID | Step | Expected |
 |---|---|---|

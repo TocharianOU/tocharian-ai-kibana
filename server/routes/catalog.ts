@@ -226,7 +226,6 @@ export function registerCatalogRoutes(router: IRouter, svc: Svc) {
     } as any,
     async (ctx, req, res) => {
       const s = svc();
-      if (!(await s.license.has('masking'))) return res.forbidden({ body: { message: 'Masking rules need an active Tocharian AI license.' } });
       const b = req.body as any;
       const user = await userOf(ctx);
       try {

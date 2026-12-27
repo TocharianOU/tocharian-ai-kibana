@@ -1,6 +1,6 @@
 export const PLUGIN_ID = 'tocharianAi';
 export const PLUGIN_NAME = 'Tocharian AI';
-export const PLUGIN_VERSION = '1.0.4';
+export const PLUGIN_VERSION = '1.0.5';
 export const APP_ID = 'tocharianAi';
 export const API_BASE = '/internal/tocharian_ai';
 
@@ -83,9 +83,9 @@ export interface TocharianAiSettings {
   tlsVerify: boolean;
   extraHeaders: string; // "Header: value" per line, non-secret
   allowReadWrite: boolean;
-  /** licensed: roles that may use read-write mode (empty = everyone with Tocharian AI access) */
+  /** roles that may use read-write mode (empty = everyone with Tocharian AI access) */
   readWriteRoles: string[];
-  /** licensed: what read-write mode may change */
+  /** what read-write mode may change */
   readWriteChanges: ChangeArea[];
   timeoutSec: number;
   maxRows: number;
@@ -154,56 +154,9 @@ export interface SettingsResponse {
     pluginVersion: string;
   };
   canManage: boolean;
-  license: LicenseState;
   /** read-write mode for this user */
   readWrite?: ReadWriteAccess;
 }
-
-// ---------------- license ----------------
-
-/** Enterprise features a license can enable ('rw': who may use read-write mode and what it may change). */
-export type Feature = 'masking' | 'rw' | 'dashboards';
-export const ALL_FEATURES: Feature[] = ['masking', 'rw', 'dashboards'];
-
-export interface LicenseDoc {
-  licenseId: string;
-  issuedTo: string;
-  type: 'trial' | 'commercial' | 'perpetual' | 'internal';
-  issuedAt: string;
-  expiresAt: string | null;
-  maxVersion: number | null;
-  seats: number | null;
-  features: Feature[];
-  signature: string;
-}
-
-export type LicenseStatus = 'none' | 'active' | 'grace' | 'expired' | 'invalid';
-
-export interface LicenseState {
-  status: LicenseStatus;
-  /** features usable right now */
-  features: Feature[];
-  /** features whose configuration is kept and enforced but can no longer be changed (expired license) */
-  frozen: Feature[];
-  issuedTo?: string;
-  type?: LicenseDoc['type'];
-  licenseId?: string;
-  expiresAt?: string | null;
-  daysLeft?: number;
-  graceDaysLeft?: number;
-  seats?: number | null;
-  reason?: string;
-  /** state comes from the built-in trial, not from a license file */
-  trial?: boolean;
-  /** the built-in trial can still be started on this cluster */
-  trialAvailable?: boolean;
-  /** the built-in trial was started on this cluster (it may have ended) */
-  trialUsed?: boolean;
-}
-
-export const GRACE_DAYS = 14;
-/** length of the self-service trial, like Elasticsearch's own trial */
-export const TRIAL_DAYS = 30;
 
 // ---------------- runs ----------------
 

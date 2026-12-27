@@ -112,7 +112,7 @@ this folder (`echo_test.py`, `models_test.py`, `workflow_test.py`) against a tes
 
 and two dashboards with every panel type the plugin shows (Lens by value and by reference, Lens
 ES|QL, donut, classic visualization, markdown), a role and a read-only user `tt_analyst`.
-`seed/configure.py` starts the plugin's 30-day trial and makes the mock model the default.
+`seed/configure.py` makes the mock model the default.
 
 The seed also exports its objects to `out/seed-objects.ndjson` with their migration versions; newer
 Kibana versions can import that file. Copies of real data (e.g. from a production cluster) belong

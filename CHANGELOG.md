@@ -2,6 +2,20 @@
 
 All notable changes to Tocharian AI for Kibana are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin uses [semantic versioning](https://semver.org/).
 
+## [1.0.5] - 2026-12-27
+
+### Changed
+
+- **Every feature is free.** Sensitive data masking, the read-write limits (which roles can use read-write mode and what it can change) and the built-in audit and usage dashboards no longer need a license or the trial. There is no license key and nothing to activate.
+- The settings page has no License block any more, and nothing in the plugin is marked as needing a license.
+- The sensitivity column and the "only sensitive fields" filter of the data catalog are always shown.
+
+### Removed
+
+- License files, the 30-day trial and the usage report, with their API routes (`/internal/tocharian_ai/license*`). A license or trial installed with 1.0.4 or earlier is ignored; its saved object type stays registered, so Kibana starts as before.
+
+The same 108 Kibana versions as 1.0.4, 8.17.0 to 9.6.0.
+
 ## [1.0.4] - 2026-12-26
 
 ### Fixed
@@ -74,6 +88,7 @@ First public release.
 - **Licensing:** offline-verified license files, a 30-day trial per Elasticsearch cluster, a 14-day grace period, and a usage report you export yourself.
 - **Kibana 8.17.0 to 9.5.2:** one zip per Kibana patch, 88 versions, each with its checksum in `SHA256SUMS` and `manifest.json`.
 
+[1.0.5]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.5
 [1.0.4]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.4
 [1.0.3]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.3
 [1.0.2]: https://github.com/TocharianOU/tocharian-ai-kibana/releases/tag/v1.0.2

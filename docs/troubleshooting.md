@@ -8,7 +8,7 @@ Find the message or symptom you see; each entry gives the cause and the fix. Mes
 - [The model connection fails](#the-model-connection-fails)
 - [API keys and the encryption key](#api-keys-and-the-encryption-key)
 - [Privileges](#privileges)
-- [License, masking and read-write mode](#license-masking-and-read-write-mode)
+- [Masking and read-write mode](#masking-and-read-write-mode)
 - [Time limits and interrupted questions](#time-limits-and-interrupted-questions)
 
 ## Install and startup
@@ -208,7 +208,7 @@ The settings then show **Preconfigured in kibana.yml / keystore** for the defaul
 
 **Fix:** pick another model in the menu next to the input. An administrator can share a model with **Users can pick this model**.
 
-## License, masking and read-write mode
+## Masking and read-write mode
 
 ### The **Read-write** switch is greyed out
 
@@ -235,29 +235,6 @@ Point to the switch to see why:
 **Cause:** the change runs with your own privileges, and you are not allowed to make it, for example to write to that index.
 
 **Fix:** ask an administrator for the privilege, or for someone who has it to make the change.
-
-### The license expired
-
-| Message | What happens | Fix |
-|---|---|---|
-| `The license has expired; enterprise features keep working for <n> more days. Please renew.` | 14-day grace period: everything still works. | Install the renewed license. |
-| `The license has expired: enterprise features are off. Masking keeps applying its current rules, which can no longer be changed.` | The built-in dashboards can no longer be installed or updated. Read-write limits keep their last values and can only be removed. Masking stays on with its last rules; the masking switches are disabled and marked **frozen**. | Install a new license. |
-| `The trial has ended: enterprise features are off. Masking keeps applying its current rules, which can no longer be changed. Install a license to continue.` | The 30-day trial has no grace period. Same effect as an expired license. | Install a license. |
-
-While masking is frozen, changing a field's sensitivity fails with `Masking rules need an active Tocharian AI license.`, and installing the built-in dashboards fails with `The built-in dashboards need a Tocharian AI license.`
-
-### A license or the trial cannot be installed
-
-| Message | Cause | Fix |
-|---|---|---|
-| `Not a valid license file (JSON)`, `Not a license file` or `License field "<name>" is missing` | The file is not a complete license file. | Upload the `.json` file you received, unchanged. |
-| `Invalid license signature` | The file was changed or is not signed by Tocharian OÜ. | Upload the original file. |
-| `License not valid: version <plugin version> > <n>.x` | The license covers an earlier major version of the plugin. | Ask for a license for this version. |
-| `A license is already active.` | The trial cannot start while a license is active. | Nothing to do. |
-| `The trial has already been used on this cluster.` | Each Elasticsearch cluster gets one trial. | Install a license. |
-| `Cannot read the Elasticsearch cluster id; the trial cannot be started.` | Kibana could not reach Elasticsearch to read the cluster id. | Try again when Elasticsearch is available. |
-
-`The stored license is not valid (signature or version), running as the free edition.` on the settings page means the stored license fails these checks; install a valid one.
 
 ## Time limits and interrupted questions
 

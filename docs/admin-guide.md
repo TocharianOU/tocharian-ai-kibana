@@ -16,7 +16,6 @@ Tasks come first; each one links to the reference tables at the end of its secti
 - [Sync profiles to data views and mappings](#sync-profiles-to-data-views-and-mappings)
 - [Keep or delete conversations](#keep-or-delete-conversations)
 - [Record activity and install the dashboards](#record-activity-and-install-the-dashboards)
-- [Manage the license and the trial](#manage-the-license-and-the-trial)
 - [Where data is stored](#where-data-is-stored)
 - [Settings reference](#settings-reference)
 
@@ -31,18 +30,9 @@ Tasks come first; each one links to the reference tables at the end of its secti
 | A model | Any endpoint that speaks the OpenAI (`/chat/completions`) or Anthropic (`/messages`) API, reachable from the Kibana server. |
 | Elastic Workflows step | Kibana 9.5 or later. See [API](api.md#workflows-step). |
 
-### Editions
+### Every feature is free
 
-| Feature | Free | With a license or the trial |
-|---|---|---|
-| Chat, evidence, charts in answers, data catalog, knowledge, background investigations, automation API, Workflows step | ✓ | ✓ |
-| Read-write mode: confirmed changes to documents, dashboards, cases, alerts, rules and detection rules | ✓ | ✓ |
-| Activity records (Kibana log and data stream), usage report | ✓ | ✓ |
-| Sensitive data masking (`masking`) | | ✓ |
-| Read-write controls: which roles can use read-write mode, and what it can change (`rw`) | | ✓ |
-| Built-in audit and usage dashboards (`dashboards`) | | ✓ |
-
-The names in brackets are the feature names a license file lists. [Manage the license and the trial](#manage-the-license-and-the-trial) says what happens when a license ends.
+There are no editions and no license key. Masking, the read-write limits and the built-in dashboards work as soon as the plugin is installed. A license installed with 1.0.4 or earlier is ignored.
 
 ## Install, upgrade or remove the plugin
 
@@ -58,7 +48,7 @@ The names in brackets are the feature names a license file lists. [Manage the li
 
    ```bash
    cd /path/to/kibana-9.6.0
-   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.4-kibana-9.6.0.zip
+   bin/kibana-plugin install file:///path/to/tocharianAi-1.0.5-kibana-9.6.0.zip
    ```
 
 3. Open **Stack Management → Kibana → Tocharian AI** and [add a model](#add-a-model).
@@ -70,7 +60,7 @@ On ECK, install the zip from an init container: [Kibana versions](kibana-version
 1. Remove the installed version: `bin/kibana-plugin remove tocharianAi`.
 2. Install the zip of the new version and restart Kibana.
 
-Settings, models, API keys, the license, conversations, profiles and activity records stay. The browser loads the new interface after the restart.
+Settings, models, API keys, conversations, profiles and activity records stay. The browser loads the new interface after the restart.
 
 When you upgrade Kibana itself, install the plugin zip built for the new Kibana version.
 
@@ -141,8 +131,8 @@ Most installations need nothing beyond the encryption key, which is often set al
 |---|---|---|---|
 | `tocharianAi.enabled` | boolean | `true` | `false` turns the plugin off. Kibana then no longer knows the plugin's saved object types and may refuse to start while they exist; to stop using the plugin, [remove it](#remove) instead. |
 | `tocharianAi.modelApiKey` | string (keystore) | not set | API key of the default model. Overrides the key entered in the settings page, and the settings page shows it as preconfigured. It applies to the default model only. |
-| `tocharianAi.profileIndex` | string | `.kibana-tocharian-ai-profiles` | Index for dataset profiles, sensitivity rules, knowledge and the trial record. |
-| `tocharianAi.auditDataStream` | string | `.kibana-tocharian-ai-audit` | Data stream for activity records, the source of the built-in dashboards and the usage report. |
+| `tocharianAi.profileIndex` | string | `.kibana-tocharian-ai-profiles` | Index for dataset profiles, sensitivity rules and knowledge. |
+| `tocharianAi.auditDataStream` | string | `.kibana-tocharian-ai-audit` | Data stream for activity records, the source of the built-in dashboards. |
 | `tocharianAi.serviceApiKey` | string (keystore) | not set | Base64 `id:api_key` of an Elasticsearch API key that may write the profile index and the activity data stream. Needed only when you move them outside `.kibana-*`, where Kibana's own system user cannot write. When set, it is used instead of Kibana's own identity for both. |
 
 Kibana settings the plugin follows:
@@ -183,7 +173,6 @@ What a user can query or change always follows their own Elasticsearch and Kiban
 | Confirm proposed changes in read-write mode | ✓ | ✓ |
 | Open the settings page; change settings, models and API keys; test a connection | | ✓ |
 | Mark fields as sensitive | | ✓ |
-| Install a license, start the trial, remove the license, export the usage report | | ✓ |
 | Install the built-in dashboards | | ✓ |
 
 ### Reference: privileges that come from Elasticsearch and Kibana
@@ -269,8 +258,6 @@ Users without one of the roles see the **Read-write** switch greyed out. Changes
 
 These limits decide who may use Tocharian AI to make changes. They do not replace Elasticsearch and Kibana privileges, which still apply to every change.
 
-When the license ends, the limits stay in force and can no longer be changed. **Remove the read-write restrictions** lifts them.
-
 ## Mask sensitive fields
 
 Masking replaces sensitive values with code names, such as `EMAIL_3fa2c1d0`, before anything reaches the model. Rules decide, not AI. How it works: [Security and privacy](security-privacy.md#masking).
@@ -313,8 +300,6 @@ With **Scan all text values** on, these patterns are replaced in any text value,
 | `IBAN_` | IBANs with a valid check sum |
 | `SECRET_` | JWTs, private keys, API keys of common providers, and the value of `password=`, `secret=`, `token=`, `api_key=` and similar pairs |
 | `VALUE_` | Values of sensitive fields that match none of the above |
-
-When the license ends, masking keeps applying its last rules, and they can no longer be changed.
 
 ## Set query limits
 
@@ -374,7 +359,7 @@ The audit dashboard shows who uses Tocharian AI, what was queried and which chan
 
 | Setting | Default | Effect |
 |---|---|---|
-| Also write activity records to a data stream | on | Writes records to `.kibana-tocharian-ai-audit`. The dashboards and the usage report read it. |
+| Also write activity records to a data stream | on | Writes records to `.kibana-tocharian-ai-audit`. The dashboards read it. |
 | Question text | Fingerprint only | Full text, Fingerprint only (`sha256:` and 16 hex characters) or Not logged. Applies to the log and the data stream. |
 | Keep conversations (days) | `90` | See [Keep or delete conversations](#keep-or-delete-conversations). |
 
@@ -394,7 +379,7 @@ The audit dashboard shows who uses Tocharian AI, what was queried and which chan
 | `scan` | Datasets were profiled |
 | `settings_change` | Settings were saved |
 | `secret_change` | A model API key was replaced or removed |
-| `license_change` | A license was installed or removed, or the trial was started |
+| `license_change` | A license was installed or removed, or the trial was started (1.0.4 and earlier) |
 | `dashboards_install` | The built-in dashboards were installed |
 
 | Field | Content |
@@ -411,52 +396,13 @@ The audit dashboard shows who uses Tocharian AI, what was queried and which chan
 
 The data stream has no lifecycle policy. To limit how long records are kept, add one to the index template `.kibana-tocharian-ai-audit-template` or delete old backing indices.
 
-## Manage the license and the trial
-
-Licenses are files signed by Tocharian OÜ and verified offline inside Kibana. Nothing is sent anywhere.
-
-### Start the trial
-
-1. In the settings page, under **License**, select **Start 30-day trial**.
-2. Confirm.
-
-Each Elasticsearch cluster gets one trial, with every licensed feature. A trial has no grace period.
-
-### Install a license
-
-1. Under **License**, select or drop the license file (`.json`), or paste it.
-2. Select **Install**.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/license.dark.png">
-  <img alt="The License block with an active license, its expiry and its enterprise features" src="images/license.light.png" width="880">
-</picture>
-
-A license replaces the trial while it is active. **Remove license** stops the licensed features at once; the trial record stays.
-
-### Export the usage report
-
-Select **Export usage report** and send the file yourself, for example when you renew. It covers the last 30 days: number of questions, active users, spaces, questions by kind, tokens and active days, with the plugin and Elasticsearch versions, the cluster id and the license details. It contains no questions, answers or data. It needs the activity data stream.
-
-### Reference: license states
-
-| State | Licensed features | Masking |
-|---|---|---|
-| None (free) | Off | Off |
-| Active | On, as listed in the license | On, rules can be changed |
-| Grace: up to 14 days after a license expires | On | On, rules can be changed |
-| Expired, or trial ended | Off: the read-write limits keep their last values and can only be removed; the dashboards cannot be installed or updated | Keeps applying its last rules; they cannot be changed |
-| Invalid (signature, or a plugin major version above the license's) | Off | Off |
-
-Dashboards already installed stay. While the license cannot be read, for example while Elasticsearch restarts, masking stays on with its last rules.
-
 ## Where data is stored
 
 | What | Where |
 |---|---|
 | Settings and models | Saved object `tocharian-ai-config` (hidden, all spaces) |
 | Model API keys | Saved objects `tocharian-ai-secret`, one per model, encrypted by Kibana |
-| License | Saved object `tocharian-ai-license` (hidden, all spaces): the license file and the trial record. A second copy of the trial record is kept in the profile index. |
+| Licenses of 1.0.4 and earlier | Saved object `tocharian-ai-license` (hidden, all spaces), no longer read. It stays registered so Kibana starts with existing documents. |
 | Conversations and runs in progress | Saved objects `tocharian-ai-conversation` (hidden, per space, private to their owner). The code names of masked values and their real values are stored with the conversation. |
 | Dataset profiles, sensitivity rules, knowledge | Index `.kibana-tocharian-ai-profiles` (hidden, written by Kibana) |
 | Activity records | Kibana log `plugins.tocharianAi.audit`; data stream `.kibana-tocharian-ai-audit` (hidden, written by Kibana) |
@@ -485,5 +431,4 @@ Every setting of **Stack Management → Kibana → Tocharian AI**. Changes need 
 | Activity log | Question text | Fingerprint only | See [Reference: activity settings](#reference-activity-settings). |
 | Activity log | Keep conversations (days) | `90` | See [Keep or delete conversations](#keep-or-delete-conversations). |
 | Built-in dashboards | Install or update dashboards | not installed | See [Install the built-in dashboards](#install-the-built-in-dashboards). |
-| License | License file, trial, usage report | none | See [Manage the license and the trial](#manage-the-license-and-the-trial). |
 | Status | Encryption key, storage, version | read-only | Whether the encryption key is set, the profile index and data stream in use, and the plugin and Elasticsearch versions. |

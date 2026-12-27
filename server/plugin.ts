@@ -28,7 +28,6 @@ import { SettingsService } from './lib/settings';
 import { ProfileService } from './lib/profiles';
 import { AuditService } from './lib/audit';
 import { ConversationService } from './lib/conversations';
-import { LicenseService } from './lib/license';
 import { RunManager } from './lib/runs';
 import { LegacyMigration } from './lib/migrate';
 import { registerRoutes } from './routes';
@@ -59,7 +58,6 @@ export interface Services {
   profiles: ProfileService;
   audit: AuditService;
   conversations: ConversationService;
-  license: LicenseService;
   runs: RunManager;
   migration: LegacyMigration;
   core: CoreStart;
@@ -116,6 +114,7 @@ export class TocharianAiPlugin implements Plugin<void, void, SetupDeps, StartDep
 
     hidden(SO_CONFIG, 'agnostic');
     hidden(SO_SECRET, 'agnostic');
+    // licenses and trials of 1.0.4 and earlier: kept registered so Kibana still starts with those documents
     hidden(SO_LICENSE, 'agnostic');
     hidden(SO_CONVERSATION, 'single', CONVERSATION_MAPPINGS);
     // types of the previous version, kept registered so existing documents can be read and moved
@@ -203,12 +202,6 @@ export class TocharianAiPlugin implements Plugin<void, void, SetupDeps, StartDep
       }
       return esInfo ?? {};
     };
-    const license = new LicenseService(repo, this.logger, {
-      clusterUuid: async () => (await info()).uuid,
-      es: store,
-      index: this.config.profileIndex,
-      ensureIndex: () => profiles.ensureIndex(),
-    });
 
     this.services = {
       config: this.config,
@@ -217,7 +210,6 @@ export class TocharianAiPlugin implements Plugin<void, void, SetupDeps, StartDep
       profiles,
       audit,
       conversations,
-      license,
       runs,
       migration,
       core,

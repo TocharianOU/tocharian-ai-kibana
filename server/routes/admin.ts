@@ -1,16 +1,12 @@
 import { schema } from '@kbn/config-schema';
 import type { IRouter } from '@kbn/core/server';
-import { API_BASE, CHANGE_AREAS, PRIV_MANAGE, PRIV_USE, SO_SECRET, readWriteAccess, type SettingsResponse, type TocharianAiSettings } from '../../common';
+import { API_BASE, PRIV_MANAGE, PRIV_USE, SO_SECRET, readWriteAccess, type SettingsResponse, type TocharianAiSettings } from '../../common';
 import { testConnection } from '../lib/llm';
 import { dashboardsInstalled, installDashboards } from '../lib/dashboards';
 import { canManage, errorBody, migrateIfNeeded, spacePrefix, userOf, whoOf, type Svc } from './helpers';
 
 const use = { authz: { requiredPrivileges: [PRIV_USE] } };
 const manage = { authz: { requiredPrivileges: [PRIV_MANAGE] } };
-
-const MASKING_KEYS: Array<keyof TocharianAiSettings> = ['maskingEnabled', 'maskingContentScan'];
-/** who may use read-write mode and what it may change */
-const RW_CONTROL_KEYS: Array<keyof TocharianAiSettings> = ['readWriteRoles', 'readWriteChanges'];
 
 const CONNECTION_KEYS = ['baseUrl', 'proxyUrl', 'extraHeaders'] as const;
 function withoutConnections(settings: TocharianAiSettings): TocharianAiSettings {
@@ -45,7 +41,6 @@ export function registerAdminRoutes(router: IRouter, svc: Svc) {
         pluginVersion: s.pluginVersion,
       },
       canManage: manager,
-      license: await s.license.state(),
       readWrite: readWriteAccess(settings, (await whoOf(ctx)).roles),
     };
     return res.ok({ body });
@@ -56,18 +51,7 @@ export function registerAdminRoutes(router: IRouter, svc: Svc) {
     async (ctx, req, res) => {
       const s = svc();
       const before = await s.settings.get();
-      const lic = await s.license.state();
       const next = { ...(req.body as Partial<TocharianAiSettings>) };
-      // masking can only be changed while the license is active; an expired license keeps the last rules
-      if (!lic.features.includes('masking')) for (const k of MASKING_KEYS) delete (next as any)[k];
-      // the read-write controls too: without a license the last restrictions stay, and can only be lifted
-      if (!lic.features.includes('rw')) {
-        for (const k of RW_CONTROL_KEYS) {
-          const v = (next as any)[k];
-          const lifts = k === 'readWriteRoles' ? Array.isArray(v) && v.length === 0 : Array.isArray(v) && CHANGE_AREAS.every((a) => v.includes(a));
-          if (!lifts) delete (next as any)[k];
-        }
-      }
       const after = await s.settings.save(next);
       const changed = Object.keys(after).filter((k) => JSON.stringify((after as any)[k]) !== JSON.stringify((before as any)[k]));
       await s.audit.log({ action: 'settings_change', user: await userOf(ctx), space: s.spaceOf(req), detail: changed.join(',') }, after);
@@ -130,90 +114,6 @@ export function registerAdminRoutes(router: IRouter, svc: Svc) {
     }
   });
 
-  // ---------------- license ----------------
-  router.get({ path: `${API_BASE}/license`, validate: false, security: use } as any, async (ctx, req, res) => {
-    return res.ok({ body: await svc().license.state() });
-  });
-
-  router.put(
-    { path: `${API_BASE}/license`, validate: { body: schema.object({ license: schema.any() }) }, security: manage } as any,
-    async (ctx, req, res) => {
-      const s = svc();
-      try {
-        const state = await s.license.install((req.body as any).license);
-        await s.audit.log(
-          { action: 'license_change', user: await userOf(ctx), space: s.spaceOf(req), detail: `installed ${state.licenseId} for ${state.issuedTo} (${state.type}, ${state.status})` },
-          await s.settings.get()
-        );
-        return res.ok({ body: state });
-      } catch (e: any) {
-        return res.badRequest({ body: { message: e?.message ?? String(e) } });
-      }
-    }
-  );
-
-  /** Starts the built-in 30-day trial (once per Elasticsearch cluster). */
-  router.post({ path: `${API_BASE}/license/trial`, validate: false, security: manage } as any, async (ctx, req, res) => {
-    const s = svc();
-    try {
-      const state = await s.license.startTrial();
-      await s.audit.log({ action: 'license_change', user: await userOf(ctx), space: s.spaceOf(req), detail: `trial started, ends ${state.expiresAt}` }, await s.settings.get());
-      return res.ok({ body: state });
-    } catch (e: any) {
-      return res.badRequest({ body: { message: e?.message ?? String(e) } });
-    }
-  });
-
-  router.delete({ path: `${API_BASE}/license`, validate: false, security: manage } as any, async (ctx, req, res) => {
-    const s = svc();
-    await s.license.remove();
-    await s.audit.log({ action: 'license_change', user: await userOf(ctx), space: s.spaceOf(req), detail: 'removed' }, await s.settings.get());
-    return res.ok({ body: await s.license.state() });
-  });
-
-  /** Usage report the customer can send to Tocharian when renewing; nothing is sent automatically. */
-  router.get({ path: `${API_BASE}/license/report`, validate: false, security: manage } as any, async (ctx, req, res) => {
-    const s = svc();
-    const lic = await s.license.state();
-    let usage: Record<string, unknown> = {};
-    try {
-      const r: any = await s.store.search({
-        index: s.config.auditDataStream,
-        size: 0,
-        ignore_unavailable: true,
-        query: { bool: { filter: [{ range: { '@timestamp': { gte: 'now-30d' } } }, { term: { 'event.action': 'tocharian_ai.ask' } }] } },
-        aggs: {
-          users: { cardinality: { field: 'user.name' } },
-          spaces: { cardinality: { field: 'kibana.space_id' } },
-          kinds: { terms: { field: 'tocharian_ai.kind', size: 5 } },
-          tokens: { sum: { field: 'tocharian_ai.tokens.total' } },
-          days: { date_histogram: { field: '@timestamp', calendar_interval: 'day', min_doc_count: 1 } },
-        },
-      } as any);
-      usage = {
-        period: 'last 30 days',
-        questions: r.hits?.total?.value ?? 0,
-        activeUsers: r.aggregations?.users?.value ?? 0,
-        spaces: r.aggregations?.spaces?.value ?? 0,
-        byKind: Object.fromEntries((r.aggregations?.kinds?.buckets ?? []).map((b: any) => [b.key, b.doc_count])),
-        tokens: r.aggregations?.tokens?.value ?? 0,
-        activeDays: r.aggregations?.days?.buckets?.length ?? 0,
-      };
-    } catch (e: any) {
-      usage = { error: `audit data not readable: ${errorBody(e).message}` };
-    }
-    return res.ok({
-      body: {
-        generatedAt: new Date().toISOString(),
-        product: 'Tocharian AI for Kibana',
-        pluginVersion: s.pluginVersion,
-        elasticsearch: { version: await s.esVersion(), clusterUuid: await s.clusterUuid() },
-        license: { id: lic.licenseId, issuedTo: lic.issuedTo, type: lic.type, status: lic.status, expiresAt: lic.expiresAt, seats: lic.seats },
-        usage,
-      },
-    });
-  });
-
   // ---------------- dashboards ----------------
   router.get({ path: `${API_BASE}/dashboards`, validate: false, security: use } as any, async (ctx, req, res) => {
     const s = svc();
@@ -236,7 +136,6 @@ export function registerAdminRoutes(router: IRouter, svc: Svc) {
     } as any,
     async (ctx, req, res) => {
       const s = svc();
-      if (!(await s.license.has('dashboards'))) return res.forbidden({ body: { message: 'The built-in dashboards need a Tocharian AI license.' } });
       const core = await ctx.core;
       const space = s.spaceOf(req);
       try {

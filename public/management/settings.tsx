@@ -21,8 +21,8 @@ import {
   EuiTitle,
 } from '@elastic/eui';
 import type { CoreStart } from '@kbn/core/public';
-import { CHANGE_AREAS, type ChangeArea, type LicenseState, type TocharianAiSettings, type SettingsResponse } from '../../common';
-import { DashboardsPanel, LicenseBanner, LicensePanel, LockedNote } from './license';
+import { CHANGE_AREAS, type ChangeArea, type TocharianAiSettings, type SettingsResponse } from '../../common';
+import { DashboardsPanel } from './dashboards_panel';
 import { ModelsSection } from './models';
 import { Api, t } from '../services';
 
@@ -74,10 +74,6 @@ export const SettingsPage: React.FC<{ api: Api; core: CoreStart }> = ({ api, cor
       setSaving(false);
     }
   };
-  const lic = data.license;
-  const setLicense = (l: LicenseState) => setData({ ...data, license: l });
-  const has = (f: 'masking' | 'rw' | 'dashboards') => lic.features.includes(f);
-  const maskingFrozen = lic.frozen.includes('masking');
   return (
     <div style={{ maxWidth: 1000 }}>
       <EuiTitle size="l">
@@ -96,7 +92,6 @@ export const SettingsPage: React.FC<{ api: Api; core: CoreStart }> = ({ api, cor
           <EuiSpacer />
         </>
       ) : null}
-      <LicenseBanner license={lic} />
       <EuiPanel hasBorder>
         <EuiForm component="form" onSubmit={(e) => e.preventDefault()}>
           <EuiDescribedFormGroup title={<h3>{t('set.models')}</h3>} description={<p>{t('set.modelsHelp')}</p>}>
@@ -118,45 +113,24 @@ export const SettingsPage: React.FC<{ api: Api; core: CoreStart }> = ({ api, cor
             <EuiFormRow>
               <EuiSwitch disabled={ro} label={t('set.allowRw')} checked={form.allowReadWrite} onChange={(e) => set('allowReadWrite', e.target.checked)} />
             </EuiFormRow>
-            <ReadWriteControls core={core} form={form} set={set} disabled={ro || !has('rw') || !form.allowReadWrite} />
-            {!ro && !has('rw') && ((form.readWriteRoles ?? []).length > 0 || (form.readWriteChanges ?? CHANGE_AREAS).length < CHANGE_AREAS.length) ? (
-              <EuiFormRow helpText={t('set.rwLiftHelp')}>
-                <EuiButtonEmpty
-                  size="s"
-                  iconType="lockOpen"
-                  onClick={() => {
-                    set('readWriteRoles', []);
-                    set('readWriteChanges', [...CHANGE_AREAS]);
-                  }}
-                >
-                  {t('set.rwLift')}
-                </EuiButtonEmpty>
-              </EuiFormRow>
-            ) : null}
-            {!has('rw') ? <LockedNote feature="rw" license={lic} /> : null}
+            <ReadWriteControls core={core} form={form} set={set} disabled={ro || !form.allowReadWrite} />
           </EuiDescribedFormGroup>
 
           <EuiDescribedFormGroup
             title={<h3>{t('set.masking')}</h3>}
-            description={
-              <p>
-                {t('set.maskingHelp')}
-                {maskingFrozen ? <> <EuiBadge color="warning">{t('lic.frozen')}</EuiBadge></> : null}
-              </p>
-            }
+            description={<p>{t('set.maskingHelp')}</p>}
           >
             <EuiFormRow helpText={t('set.maskingEnabledHelp')}>
-              <EuiSwitch disabled={ro || !has('masking')} label={t('set.maskingEnabled')} checked={form.maskingEnabled} onChange={(e) => set('maskingEnabled', e.target.checked)} />
+              <EuiSwitch disabled={ro} label={t('set.maskingEnabled')} checked={form.maskingEnabled} onChange={(e) => set('maskingEnabled', e.target.checked)} />
             </EuiFormRow>
             <EuiFormRow helpText={t('set.contentScanHelp')}>
               <EuiSwitch
-                disabled={ro || !has('masking') || !form.maskingEnabled}
+                disabled={ro || !form.maskingEnabled}
                 label={t('set.contentScan')}
                 checked={form.maskingContentScan}
                 onChange={(e) => set('maskingContentScan', e.target.checked)}
               />
             </EuiFormRow>
-            {!has('masking') && !maskingFrozen ? <LockedNote feature="masking" license={lic} /> : null}
           </EuiDescribedFormGroup>
 
           <EuiDescribedFormGroup title={<h3>{t('set.limits')}</h3>} description={<p />}>
@@ -234,9 +208,9 @@ export const SettingsPage: React.FC<{ api: Api; core: CoreStart }> = ({ api, cor
         </div>
       ) : null}
       <EuiSpacer />
-      <DashboardsPanel api={api} core={core} licensed={has('dashboards')} canManage={!ro} auditOn={form.auditToDataStream} />
+      <DashboardsPanel api={api} core={core} canManage={!ro} auditOn={form.auditToDataStream} />
       <EuiSpacer />
-      <LicensePanel api={api} license={lic} canManage={!ro} onChange={setLicense}>
+      <EuiPanel hasBorder>
         <EuiForm component="div">
           <EuiDescribedFormGroup title={<h3>{t('set.status')}</h3>} description={<p />} fullWidth>
             <EuiFormRow label={t('set.encKey')}>
@@ -261,7 +235,7 @@ export const SettingsPage: React.FC<{ api: Api; core: CoreStart }> = ({ api, cor
             </EuiFormRow>
           </EuiDescribedFormGroup>
         </EuiForm>
-      </LicensePanel>
+      </EuiPanel>
     </div>
   );
 };
@@ -274,7 +248,7 @@ const AREA_LABEL: Record<ChangeArea, 'set.rwDocuments' | 'set.rwDashboards' | 's
   rules: 'set.rwRules',
 };
 
-/** Licensed: the roles that may use read-write mode and what it may change. */
+/** The roles that may use read-write mode and what it may change. */
 const ReadWriteControls: React.FC<{
   core: CoreStart;
   form: TocharianAiSettings;

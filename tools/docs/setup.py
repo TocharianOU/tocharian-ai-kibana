@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Elastic-2.0
 #
 # Prepares a temporary stack for the documentation's screenshots: Kibana's sample data (web logs,
-# flights, e-commerce), the built-in trial, a real model (MODEL_URL, MODEL, MODEL_KEY; the key is
+# flights, e-commerce), a real model (MODEL_URL, MODEL, MODEL_KEY; the key is
 # never printed), the built-in dashboards, and profiles of the sample datasets.
 # usage: STACK_ENV=<stack.env> MODEL_URL=… MODEL=… MODEL_KEY=… setup.py
 import os, sys, time
@@ -30,17 +30,6 @@ for s in ('logs', 'flights', 'ecommerce'):
         time.sleep(10)
     else:
         sys.exit(f'setup: sample data {s} failed: {st} {str(r)[:300]}')
-
-lic = must('read settings', T.call('GET', f'/internal/{A}/config')).get('license') or {}
-for attempt in range(4):
-    if lic.get('status') == 'active':
-        break
-    st, r = T.call('POST', f'/internal/{A}/license/trial')
-    lic = r if st == 200 else lic
-    if lic.get('status') != 'active':
-        time.sleep(15)
-if lic.get('status') != 'active':
-    sys.exit(f'setup: trial not active: {lic}')
 
 model = {'id': 'default', 'name': os.environ['MODEL'], 'provider': os.environ.get('MODEL_PROVIDER', 'openai'), 'baseUrl': os.environ['MODEL_URL'].rstrip('/'),
          'model': os.environ['MODEL'], 'proxyUrl': '', 'tlsVerify': True, 'extraHeaders': '', 'priceInputPerM': 0, 'priceOutputPerM': 0, 'shared': True}

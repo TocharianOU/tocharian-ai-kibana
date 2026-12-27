@@ -315,8 +315,6 @@ def settings(P):
         m.wait_for(timeout=60_000)
         settle(page, 2500)
         save(page, 'settings-model', mode, m.locator('xpath=ancestor::*[contains(@class,"euiPanel")][1]'))
-        lic = page.get_by_text('License', exact=True).last
-        save(page, 'license', mode, lic.locator('xpath=ancestor::*[contains(@class,"euiPanel")][1]'))
     # read-write limited to one role and three kinds of change (an example: the role need not exist)
     A = f'/internal/{T.api}/config'
     T.call('PUT', A, {'allowReadWrite': True, 'readWriteRoles': ['soc_analyst'], 'readWriteChanges': ['dashboards', 'cases', 'alerts']})
@@ -329,7 +327,7 @@ def settings(P):
             save(page, 'read-write', mode, w.locator('xpath=ancestor::*[contains(concat(" ", @class, " "), " euiDescribedFormGroup ")][1]'))
     finally:
         T.call('PUT', A, {'readWriteRoles': [], 'readWriteChanges': ['documents', 'dashboards', 'cases', 'alerts', 'rules']})
-    done.extend(['settings-model', 'license', 'read-write'])
+    done.extend(['settings-model', 'read-write'])
 
 
 def audit(P):

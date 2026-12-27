@@ -46,7 +46,7 @@ if [ $REUSE -eq 0 ] || [ ! -f "$STACK_ENV" ]; then
   echo "[docs] stack: Kibana $VER"
   stack down "$VER" >/dev/null 2>&1 || true
   stack up "$VER" "$ZIP" "${DOCS_PORT_BASE:-29000}"
-  echo "[docs] sample data, trial, model"
+  echo "[docs] sample data, model"
   python3 "$HERE/setup.py"
 fi
 docker image inspect tt-playwright:1.49.1 >/dev/null 2>&1 || docker build -q -t tt-playwright:1.49.1 "$TESTS/ui" >/dev/null

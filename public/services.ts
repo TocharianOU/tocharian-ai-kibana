@@ -6,7 +6,6 @@ import {
   type DashboardInsights,
   type DatasetProfile,
   type DatasetSummary,
-  type LicenseState,
   type MaskAction,
   type Mode,
   type Note,
@@ -35,11 +34,6 @@ export class Api {
   deleteSecret = (modelId: string) => this.http.delete<any>(`${API_BASE}/secret`, { query: { modelId } });
   testConnection = (modelId: string) => this.http.post<{ ok: boolean; ms?: number; message?: string }>(`${API_BASE}/test_connection`, { query: { modelId } });
 
-  license = () => this.http.get<LicenseState>(`${API_BASE}/license`);
-  installLicense = (license: unknown) => this.http.put<LicenseState>(`${API_BASE}/license`, { body: JSON.stringify({ license }) });
-  startTrial = () => this.http.post<LicenseState>(`${API_BASE}/license/trial`);
-  removeLicense = () => this.http.delete<LicenseState>(`${API_BASE}/license`);
-  usageReport = () => this.http.get<any>(`${API_BASE}/license/report`);
   dashboards = () => this.http.get<{ installed: boolean; audit: string; usage: string }>(`${API_BASE}/dashboards`);
   installDashboards = () => this.http.post<{ installed: boolean; audit: string; usage: string }>(`${API_BASE}/dashboards/install`, { body: JSON.stringify({ lang }) });
   setSensitivity = (dataset: string, field: string, level: 'sensitive' | 'none', action: MaskAction) =>

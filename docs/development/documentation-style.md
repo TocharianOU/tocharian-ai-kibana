@@ -18,14 +18,14 @@ Apple's restraint decides what we leave out; Diátaxis and Stripe make sure what
 
 ```
 README.md                  what it is, one picture, key features, supported versions,
-                           three-step quick start, editions, links, license
+                           three-step quick start, free features, links, license
 CHANGELOG.md
 docs/
   getting-started.md       tutorial: install, add a model, ask the first question
   user-guide.md            how-to: conversations, evidence, background investigations,
                            charts, data catalog and knowledge, confirming changes
   admin-guide.md           how-to + reference: kibana.yml, privileges, models, masking,
-                           license, storage, audit dashboards, upgrade, uninstall
+                           storage, audit dashboards, upgrade, uninstall
   security-privacy.md      explanation: data flow, what the model sees, masking, privileges
   api.md                   reference: automation API, Workflows step
   page-awareness.md        reference
@@ -69,7 +69,7 @@ The README stays short: a reader decides in one screen whether the plugin is for
 
 ### Where they come from
 
-`tools/docs/screenshots.sh` starts a temporary Elasticsearch and Kibana where the release check runs, installs the plugin, loads Kibana's sample data, starts the built-in trial for the licensed features, and takes every picture with Playwright. Never take screenshots on a production or customer system. Re-run the script after any UI change; pictures are never edited by hand.
+`tools/docs/screenshots.sh` starts a temporary Elasticsearch and Kibana where the release check runs, installs the plugin, loads Kibana's sample data, and takes every picture with Playwright. Never take screenshots on a production or customer system. Re-run the script after any UI change; pictures are never edited by hand.
 
 - Kibana **9.5.2** (Borealis theme). The docs note once that 8.x looks slightly different and works the same.
 - Answers come from a real model so they read naturally; the key stays on the machine that runs the script.
@@ -117,7 +117,6 @@ The README stays short: a reader decides in one screen whether the plugin is for
 | 14 | `masking` | Masking: code names to the model, real values to the user | security-privacy |
 | 15 | `confirm-dashboard` | Confirmation card: dashboard preview | user-guide |
 | 16 | `confirm-case` | Confirmation card: new case | user-guide |
-| 17 | `license` | License block | admin-guide |
 | 18 | `audit-dashboards` | Audit and usage dashboards | admin-guide |
 | 19 | `workflows-step` | Workflows step (Kibana 9.5) | api |
 | 20 | `read-write` | Read-write settings: roles and kinds of change | admin-guide |
