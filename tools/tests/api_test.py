@@ -66,8 +66,10 @@ st, cfg = T.call('GET', f'/internal/{A}/config')
 check('config readable', st == 200, st)
 if os.environ.get('EXPECT_VERSION'):
     check('plugin version is the build under test', cfg['status']['pluginVersion'] == os.environ['EXPECT_VERSION'], cfg['status'].get('pluginVersion'))
-lic = cfg.get('license') or {}
-check('license active with all features', lic.get('status') == 'active' and {'masking', 'rw', 'dashboards'} <= set(lic.get('features', [])), lic)
+# every feature is free: no license state, no license routes
+check('no license in the settings', 'license' not in cfg, sorted(cfg))
+st, _ = T.call('GET', f'/internal/{T.api}/license')
+check('no license route', st == 404, st)
 check('mock model is the default', cfg['settings'].get('defaultModelId') == 'mock', cfg['settings'].get('defaultModelId'))
 
 # ------------------------------------------------------------------ plain turn
